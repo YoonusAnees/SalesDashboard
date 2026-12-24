@@ -1,0 +1,35 @@
+﻿using Microsoft.EntityFrameworkCore;
+using SalesDashboard.Data;
+using SalesDashboard.Models;
+
+namespace SalesDashboard.Services
+{
+    public class CustomerServices
+    {
+        private readonly AppDbContext _db;
+
+        public CustomerServices(AppDbContext db)
+        {
+            _db = db;
+        }
+
+        public async Task<List<Customer>> GetCustomersAsync() => await _db.Customers.OrderBy(c => c.FullName).ToListAsync();
+
+        public async Task AddCustomerAsync (Customer customer)
+        {
+            customer.CreatedAt = DateTime.Now;
+            _db.Customers.Add(customer);
+            await _db.SaveChangesAsync();
+        }
+
+        public async Task DeleteCustomerAsync(int Id)
+        {
+            var customer = await _db.Customers.FindAsync(Id);
+            if(customer is not null)
+            {
+                _db.Customers.Remove(customer);
+                await _db.SaveChangesAsync();
+            }
+        }
+    }
+}
