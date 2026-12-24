@@ -1,0 +1,87 @@
+﻿@page "/products"
+@rendermode InteractiveServer
+@inject ProductServices ProductServices
+@using SalesDashboard.Models
+@using SalesDashboard.Services
+
+<PageTitle>Products</PageTitle>
+
+<h2>Products & Inventory</h2>
+
+<div class="card p-3 mb-4">
+    <h5>Add Product</h5>
+    <EditForm Model="newProduct" OnValidSubmit="HandleAddProduct">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" />
+
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Product Name</label>
+                <InputText @bind-Value="newProduct.Name" class="form-control" placeholder="Product Name" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Category</label>
+                <InputText @bind-Value="newProduct.Category" class="form-control" placeholder="Category" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Price</label>
+                <InputNumber @bind-Value="newProduct.UnitPrice" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Stock</label>
+                <InputNumber @bind-Value="newProduct.StockQuantity" class="form-control" />
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">Save</button>
+            </div>
+        </div>
+    </EditForm>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Unit Price</th>
+            <th>In Stock</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in products)
+        {
+            <tr>
+                <td>@p.Name</td>
+                <td>@p.Category</td>
+                <td>LKR @p.UnitPrice.ToString("N2")</td>
+                <td>@p.StockQuantity</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteProduct(p.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Product> products = new();
+    private Product newProduct = new();
+
+    protected override async Task OnInitializedAsync() => await LoadData();
+
+    private async Task LoadData() => products = await ProductServices.GetProductsAsync();
+
+    private async Task HandleAddProduct()
+    {
+        await ProductServices.AddProductAsync(newProduct);
+        newProduct = new();
+        await LoadData();
+    }
+
+    private async Task DeleteProduct(int id)
+    {
+        await ProductServices.DeleteProductAsync(id);
+        await LoadData();
+    }
+}

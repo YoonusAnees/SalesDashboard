@@ -17,7 +17,7 @@ namespace SalesDashboard.Services
             .OrderByDescending(s => s.SaleDate)
             .ToListAsync();
 
-        public async Task<(bool Success , String Error)> RecordSalesAsync(Sale sale)
+        public async Task<(bool Success , String Error)> RecordSaleAsync(Sale sale)
         {
             var product = await _db.Products.FindAsync(sale.ProductId);
             if (product is null)
@@ -35,6 +35,7 @@ namespace SalesDashboard.Services
             product.StockQuantity -= sale.Quantity;
 
             _db.Sales.Add(sale);
+            await _db.SaveChangesAsync();
             return (true, string.Empty);
 
            

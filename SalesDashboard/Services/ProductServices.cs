@@ -25,6 +25,16 @@ namespace SalesDashboard.Services
             await _db.SaveChangesAsync();
         }
 
+        public async Task DeleteProductAsync(int id)
+        {
+            var product = await _db.Products.FindAsync(id);
+            if (product is not null)
+            {
+                _db.Products.Remove(product);
+                await _db.SaveChangesAsync();
+            }
+        }
+
 
     }
 }

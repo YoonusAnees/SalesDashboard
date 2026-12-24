@@ -1,0 +1,83 @@
+﻿@page "/customers"
+@rendermode InteractiveServer
+@inject CustomerServices CustomerServices
+@using SalesDashboard.Models
+@using SalesDashboard.Services
+
+<PageTitle>Customers</PageTitle>
+
+<h2>Customers</h2>
+
+<div class="card p-3 mb-4">
+    <h5>Add Customer</h5>
+    <EditForm Model="newCustomer" OnValidSubmit="HandleAddCustomer">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" />
+
+        <div class="row g-2">
+            <div class="col-md-3">
+                <InputText @bind-Value="newCustomer.FullName" class="form-control" placeholder="Full Name" />
+            </div>
+            <div class="col-md-3">
+                <InputText @bind-Value="newCustomer.Email" class="form-control" placeholder="Email" />
+            </div>
+            <div class="col-md-2">
+                <InputText @bind-Value="newCustomer.PhoneNumber" class="form-control" placeholder="Phone" />
+            </div>
+            <div class="col-md-3">
+                <InputText @bind-Value="newCustomer.Address" class="form-control" placeholder="Address" />
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">Save</button>
+            </div>
+        </div>
+    </EditForm>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var c in customers)
+        {
+            <tr>
+                <td>@c.FullName</td>
+                <td>@c.Email</td>
+                <td>@c.PhoneNumber</td>
+                <td>@c.Address</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteCustomer(c.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Customer> customers = new();
+    private Customer newCustomer = new();
+
+    protected override async Task OnInitializedAsync() => await LoadData();
+
+    private async Task LoadData() => customers = await CustomerServices.GetCustomersAsync();
+
+    private async Task HandleAddCustomer()
+    {
+        await CustomerServices.AddCustomerAsync(newCustomer);
+        newCustomer = new();
+        await LoadData();
+    }
+
+    private async Task DeleteCustomer(int id)
+    {
+        await CustomerServices.DeleteCustomerAsync(id);
+        await LoadData();
+    }
+}
