@@ -29,7 +29,7 @@ namespace SalesDashboard.Data
 
             modelBuilder.Entity<Sale>()
                 .HasOne(s => s.Product)
-                .WithMany(p => p.sales)
+                .WithMany(p => p.Sales)
                 .HasForeignKey(s => s.ProductId)
                 .OnDelete(DeleteBehavior.Restrict);
         }

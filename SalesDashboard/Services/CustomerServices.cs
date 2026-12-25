@@ -4,7 +4,7 @@ using SalesDashboard.Models;
 
 namespace SalesDashboard.Services
 {
-    public class CustomerServices
+    public class CustomerServices : ICustomerService
     {
         private readonly AppDbContext _db;
 
@@ -17,7 +17,7 @@ namespace SalesDashboard.Services
 
         public async Task AddCustomerAsync (Customer customer)
         {
-            customer.CreatedAt = DateTime.Now;
+            customer.CreatedAt = DateTime.UtcNow;
             _db.Customers.Add(customer);
             await _db.SaveChangesAsync();
         }

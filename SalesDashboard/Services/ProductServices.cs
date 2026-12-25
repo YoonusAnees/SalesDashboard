@@ -4,7 +4,7 @@ using SalesDashboard.Models;
 
 namespace SalesDashboard.Services
 {
-    public class ProductServices
+    public class ProductServices : IProductService
     {
         private readonly AppDbContext _db;
 
