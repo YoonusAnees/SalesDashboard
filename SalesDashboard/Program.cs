@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SalesDashboard.Components;
 using SalesDashboard.Data;
 using SalesDashboard.Services;
+using SalesDashboard.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,9 +18,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
             maxRetryDelay: TimeSpan.FromSeconds(10),
             errorNumbersToAdd: null)));
 
-builder.Services.AddScoped<CustomerServices>();
-builder.Services.AddScoped<ProductServices>();
-builder.Services.AddScoped<SalesServices>();
+builder.Services.AddScoped<ICustomerService, CustomerServices>();
+builder.Services.AddScoped<IProductService, ProductServices>();
+builder.Services.AddScoped<ISalesService, SalesServices>();
 
 var app = builder.Build();
 

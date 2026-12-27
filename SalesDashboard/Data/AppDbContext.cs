@@ -1,9 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SalesDashboard.Models;
 
 namespace SalesDashboard.Data
 {
-    public class AppDbContext : DbContext
+    public class AppDbContext : IdentityDbContext<ApplicationUser>
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
@@ -29,7 +30,7 @@ namespace SalesDashboard.Data
 
             modelBuilder.Entity<Sale>()
                 .HasOne(s => s.Product)
-                .WithMany(p => p.sales)
+                .WithMany(p => p.Sales)
                 .HasForeignKey(s => s.ProductId)
                 .OnDelete(DeleteBehavior.Restrict);
         }

@@ -15,7 +15,7 @@ namespace SalesDashboard.Models
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalAmount { get; set; }
 
-        public DateTime SaleDate { get; set; } = DateTime.Now;
+        public DateTime SaleDate { get; set; } = DateTime.UtcNow;
 
         public bool IsCompleted { get; set; } = false;
 

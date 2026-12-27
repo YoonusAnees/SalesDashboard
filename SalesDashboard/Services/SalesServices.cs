@@ -1,10 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SalesDashboard.Data;
 using SalesDashboard.Models;
+using SalesDashboard.Services.Interfaces;
 
 namespace SalesDashboard.Services
 {
-    public class SalesServices
+    public class SalesServices : ISalesService
     {
         private readonly AppDbContext _db;
         public SalesServices (AppDbContext db)
@@ -17,7 +18,17 @@ namespace SalesDashboard.Services
             .OrderByDescending(s => s.SaleDate)
             .ToListAsync();
 
-        public async Task<(bool Success , String Error)> RecordSaleAsync(Sale sale)
+        public async Task<SalesDashboardSummary> GetDashboardSummaryAsync()
+        {
+            var completedRevenue = await _db.Sales
+                .Where(s => s.IsCompleted)
+                .SumAsync(s => (decimal?)s.TotalAmount) ?? 0m;
+            var totalSalesCount = await _db.Sales.CountAsync();
+
+            return new SalesDashboardSummary(completedRevenue, totalSalesCount);
+        }
+
+        public async Task<(bool Success, string Error)> RecordSaleAsync(Sale sale)
         {
             var product = await _db.Products.FindAsync(sale.ProductId);
             if (product is null)
@@ -31,7 +42,7 @@ namespace SalesDashboard.Services
             }
 
             sale.TotalAmount = product.UnitPrice * sale.Quantity;
-            sale.SaleDate = DateTime.Now;
+            sale.SaleDate = DateTime.UtcNow;
             product.StockQuantity -= sale.Quantity;
 
             _db.Sales.Add(sale);
