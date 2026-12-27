@@ -3,7 +3,7 @@ name: Build and deploy .NET Core application to Web App SalesDashboard-yoonus
 on:
   push:
     branches:
-      - main
+      - master
   workflow_dispatch:
 
 permissions:
