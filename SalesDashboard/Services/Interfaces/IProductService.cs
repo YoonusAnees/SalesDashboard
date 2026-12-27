@@ -1,6 +1,6 @@
 using SalesDashboard.Models;
 
-namespace SalesDashboard.Services
+namespace SalesDashboard.Services.Interfaces
 {
     public interface IProductService
     {

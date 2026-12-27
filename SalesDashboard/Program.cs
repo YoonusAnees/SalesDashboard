@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SalesDashboard.Components;
 using SalesDashboard.Data;
 using SalesDashboard.Services;
+using SalesDashboard.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 

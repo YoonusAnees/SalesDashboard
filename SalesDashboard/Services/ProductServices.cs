@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SalesDashboard.Data;
 using SalesDashboard.Models;
+using SalesDashboard.Services.Interfaces;
 
 namespace SalesDashboard.Services
 {
