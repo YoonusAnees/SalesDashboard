@@ -1,8 +1,8 @@
 ﻿@page "/sales"
 @rendermode InteractiveServer
-@inject SalesServices SalesService
-@inject CustomerServices CustomerServices
-@inject ProductServices ProductServices
+@inject ISalesService SalesService
+@inject ICustomerService CustomerServices
+@inject IProductService ProductServices
 @using SalesDashboard.Models
 @using SalesDashboard.Services
 
@@ -15,13 +15,13 @@
     <div class="col-md-4">
         <div class="card p-3 bg-light">
             <h6>Total Revenue (Completed)</h6>
-            <h3>LKR @allSales.Where(s => s.IsCompleted).Sum(s => s.TotalAmount).ToString("N2")</h3>
+            <h3>LKR @dashboardSummary.CompletedRevenue.ToString("N2")</h3>
         </div>
     </div>
     <div class="col-md-4">
         <div class="card p-3 bg-light">
             <h6>Total Sales Count</h6>
-            <h3>@allSales.Count</h3>
+            <h3>@dashboardSummary.TotalSalesCount</h3>
         </div>
     </div>
     <div class="col-md-4">
@@ -97,7 +97,7 @@
         @foreach (var s in allSales)
         {
             <tr>
-                <td>@s.SaleDate.ToString("yyyy-MM-dd")</td>
+                <td>@DateTime.SpecifyKind(s.SaleDate, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd")</td>
                 <td>@s.Customer?.FullName</td>
                 <td>@s.Product?.Name</td>
                 <td>@s.Quantity</td>
@@ -117,6 +117,7 @@
 
 @code {
     private List<Sale> allSales = new();
+    private SalesDashboardSummary dashboardSummary = new(0m, 0);
     private List<Customer> customers = new();
     private List<Product> products = new();
     private Sale newSale = new();
@@ -127,6 +128,7 @@
     private async Task LoadData()
     {
         allSales = await SalesService.GetSalesAsync();
+        dashboardSummary = await SalesService.GetDashboardSummaryAsync();
         customers = await CustomerServices.GetCustomersAsync();
         products = await ProductServices.GetProductsAsync();
     }

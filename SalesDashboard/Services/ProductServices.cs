@@ -1,10 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SalesDashboard.Data;
 using SalesDashboard.Models;
+using SalesDashboard.Services.Interfaces;
 
 namespace SalesDashboard.Services
 {
-    public class ProductServices
+    public class ProductServices : IProductService
     {
         private readonly AppDbContext _db;
 
