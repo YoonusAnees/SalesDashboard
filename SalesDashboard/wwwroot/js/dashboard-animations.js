@@ -272,4 +272,24 @@
     window.addEventListener('popstate', () => {
         setTimeout(() => DashboardAnimations.initPage(), 150);
     });
+
+    // Close mobile navbar on link click or outside click
+    document.addEventListener('click', (e) => {
+        const nav = document.getElementById('navbarContent');
+        const toggler = document.querySelector('.navbar-toggler');
+        if (!nav || !nav.classList.contains('show')) return;
+
+        // If clicking a link inside the nav menu, close it
+        if (e.target.closest('#navbarContent .nav-link') || e.target.closest('#navbarContent a.btn')) {
+            nav.classList.remove('show');
+            if (toggler) toggler.setAttribute('aria-expanded', 'false');
+            return;
+        }
+
+        // If clicking outside both navbarContent and the toggler, close it
+        if (!e.target.closest('#navbarContent') && !e.target.closest('.navbar-toggler')) {
+            nav.classList.remove('show');
+            if (toggler) toggler.setAttribute('aria-expanded', 'false');
+        }
+    });
 })();

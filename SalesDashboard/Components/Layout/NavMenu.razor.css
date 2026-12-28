@@ -105,7 +105,28 @@
     line-height: 1;
 }
 
-@media (max-width: 991px) {
+.navbar-toggler {
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    transition: all 0.2s ease;
+}
+
+.navbar-toggler:hover, .navbar-toggler:focus {
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: none !important;
+}
+
+@media (max-width: 991.98px) {
+    #navbarContent.show {
+        background: rgba(15, 23, 42, 0.98);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-top: 0.75rem !important;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
     .custom-nav-link {
         padding: 0.7rem 1rem;
         font-size: 1rem;

@@ -33,13 +33,20 @@
                 </a>
 
                 <!-- Hamburger Button -->
-                <button class="navbar-toggler border-0 p-2 focus-ring" type="button" @onclick="ToggleNavMenu" aria-label="Toggle navigation">
+                <button class="navbar-toggler border-0 p-2 focus-ring"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#navbarContent"
+                        aria-controls="navbarContent"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation"
+                        onclick="var el = document.getElementById('navbarContent'); if (el) { el.classList.toggle('show'); this.setAttribute('aria-expanded', el.classList.contains('show')); }">
                     <span class="navbar-toggler-icon"></span>
                 </button>
             </div>
 
             <!-- Collapsible Navigation -->
-            <div class="collapse navbar-collapse @(collapseNavMenu ? "" : "show") mt-3 mt-lg-0" id="navbarContent">
+            <div class="collapse navbar-collapse mt-3 mt-lg-0" id="navbarContent">
                 <!-- Main Nav Links -->
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
                     <li class="nav-item">
