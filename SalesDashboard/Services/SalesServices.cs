@@ -28,14 +28,33 @@ public class SalesServices : ISalesService
     public async Task<DashboardSummeryDto> GetDashboardSummaryAsync()
     {
         await using var db = await _dbFactory.CreateDbContextAsync();
-        var totalRevenue = await db.Sales
+
+        // POS Sales Revenue (completed sales)
+        var posSalesRevenue = await db.Sales
             .Where(s => s.IsCompleted)
             .SumAsync(s => s.TotalAmount);
-        var totalSales = await db.Sales.CountAsync();
+
+        // E-Commerce Orders Revenue (all paid/completed orders)
+        var orderRevenue = await db.Orders
+            .Where(o => o.Status == "Paid" || o.Status == "Shipped" || o.Status == "Delivered")
+            .SumAsync(o => o.TotalAmount);
+
+        var totalRevenue = posSalesRevenue + orderRevenue;
+
+        // Total Sales Count = POS Sales + E-Commerce Orders
+        var posSalesCount = await db.Sales.CountAsync();
+        var ordersCount = await db.Orders.CountAsync();
+        var totalSales = posSalesCount + ordersCount;
+
+        // Pending Sales = Pending POS Sales + Pending Orders
         var pendingSales = await db.Sales.CountAsync(s => !s.IsCompleted);
+        var pendingOrders = await db.Orders.CountAsync(o => o.Status == "Pending");
+        var totalPending = pendingSales + pendingOrders;
+
+        // Registered Customers
         var totalCustomers = await db.Customers.CountAsync();
 
-        return new DashboardSummeryDto(totalRevenue, totalSales, pendingSales, totalCustomers);
+        return new DashboardSummeryDto(totalRevenue, totalSales, totalPending, totalCustomers);
     }
 
     public async Task<SaleResultDto> RecordSaleAsync(Sale sale)

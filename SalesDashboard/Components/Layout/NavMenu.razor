@@ -33,7 +33,7 @@
                 </li>
 
                 <!-- Customer Links -->
-                <AuthorizeView>
+                <AuthorizeView Roles="Customer">
                     <Authorized>
                         <li class="nav-item">
                             <NavLink class="nav-link" href="my-orders" @onclick="CloseNavMenu">
@@ -64,6 +64,16 @@
                         <li class="nav-item">
                             <NavLink class="nav-link text-warning" href="admin/orders" @onclick="CloseNavMenu">
                                 Orders
+                            </NavLink>
+                        </li>
+                    </Authorized>
+                </AuthorizeView>
+
+                <AuthorizeView Roles="Admin,Cashier">
+                    <Authorized>
+                        <li class="nav-item">
+                            <NavLink class="nav-link text-info" href="pos" @onclick="CloseNavMenu">
+                                POS Terminal
                             </NavLink>
                         </li>
                     </Authorized>

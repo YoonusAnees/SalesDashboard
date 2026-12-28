@@ -84,6 +84,23 @@ public partial class Program
                 await userManager.CreateAsync(admin, "Admin123");
                 await userManager.AddToRoleAsync(admin, "Admin");
             }
+
+            var cashierEmail = "cashier@pos.com";
+            if (await userManager.FindByEmailAsync(cashierEmail) is null)
+            {
+                var cashier = new ApplicationUser
+                {
+                    UserName = cashierEmail,
+                    Email = cashierEmail,
+                    FullName = "Store Cashier",
+                    CreateAt = DateTime.UtcNow,
+                    EmailConfirmed = true
+                };
+                await userManager.CreateAsync(cashier, "Cashier123");
+                await userManager.AddToRoleAsync(cashier, "Cashier");
+            }
+
+
         }
 
         if (!app.Environment.IsDevelopment())
