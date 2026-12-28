@@ -6,39 +6,50 @@
 :root {
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     
-    /* Core Color Tokens */
-    --primary: #4f46e5;
-    --primary-hover: #4338ca;
-    --primary-light: #eef2ff;
-    --primary-glow: rgba(79, 70, 229, 0.35);
+    /* Bootstrap Theme Overrides for Warm Coffee Palette */
+    --bs-primary: #78350f;
+    --bs-primary-rgb: 120, 53, 15;
+    --bs-primary-bg-subtle: #fdf8f4;
+    --bs-primary-border-subtle: #eedfd3;
+    --bs-primary-text-emphasis: #592708;
+    --bs-body-bg: #faf7f2;
+    --bs-body-color: #291e18;
+    --bs-link-color: #78350f;
+    --bs-link-hover-color: #592708;
 
-    --secondary: #64748b;
-    --secondary-light: #f1f5f9;
+    /* Core Coffee & Natural Earth Color Tokens */
+    --primary: #78350f;             /* Rich Roasted Arabica */
+    --primary-hover: #592708;       /* Dark Espresso */
+    --primary-light: #fdf8f4;       /* Warm Crema / Steamed Milk */
+    --primary-glow: rgba(120, 53, 15, 0.25);
 
-    --success: #10b981;
-    --success-light: #ecfdf5;
-    --success-glow: rgba(16, 185, 129, 0.35);
+    --secondary: #7c6f64;           /* Warm Earth / Taupe */
+    --secondary-light: #f5f0eb;     /* Soft Linen */
 
-    --warning: #f59e0b;
-    --warning-light: #fffbeb;
+    --success: #2d6a4f;             /* Botanical Forest Green */
+    --success-light: #f0f7f3;
+    --success-glow: rgba(45, 106, 79, 0.25);
 
-    --danger: #ef4444;
+    --warning: #b45309;             /* Warm Amber Toffee */
+    --warning-light: #fef7ed;
+
+    --danger: #b91c1c;              /* Deep Terracotta / Crimson */
     --danger-light: #fef2f2;
 
-    --info: #0ea5e9;
-    --info-light: #f0f9ff;
+    --info: #965d34;                /* Warm Caramel / Mocha */
+    --info-light: #fbf5ef;
 
-    --dark: #0f172a;
-    --dark-surface: #1e293b;
+    --dark: #1c120c;                /* Dark Roast Espresso */
+    --dark-surface: #2c1810;        /* Roasted Coffee Bean */
 
     /* Gradients */
-    --gradient-primary: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-    --gradient-accent: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
-    --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-    --gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-    --gradient-hero: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
-    --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.65) 100%);
+    --gradient-primary: linear-gradient(135deg, #78350f 0%, #a26031 100%);
+    --gradient-accent: linear-gradient(135deg, #965d34 0%, #c97a3e 100%);
+    --gradient-success: linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%);
+    --gradient-warning: linear-gradient(135deg, #b45309 0%, #d97706 100%);
+    --gradient-danger: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+    --gradient-hero: linear-gradient(135deg, #1c120c 0%, #2c1810 50%, #3e2216 100%);
+    --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(250, 247, 242, 0.75) 100%);
 
     /* Shadows & Radii */
     --radius-sm: 8px;
@@ -46,17 +57,17 @@
     --radius-lg: 20px;
     --radius-full: 9999px;
 
-    --shadow-subtle: 0 2px 8px rgba(15, 23, 42, 0.04);
-    --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
-    --shadow-hover: 0 14px 30px -4px rgba(15, 23, 42, 0.12), 0 6px 12px -2px rgba(15, 23, 42, 0.06);
+    --shadow-subtle: 0 2px 8px rgba(28, 18, 12, 0.04);
+    --shadow-card: 0 4px 20px -2px rgba(28, 18, 12, 0.06), 0 2px 6px -1px rgba(28, 18, 12, 0.04);
+    --shadow-hover: 0 14px 30px -4px rgba(28, 18, 12, 0.12), 0 6px 12px -2px rgba(28, 18, 12, 0.06);
     --shadow-glow: 0 0 25px var(--primary-glow);
 }
 
 /* Base Document Setup */
 html, body {
     font-family: var(--font-sans);
-    color: #1e293b;
-    background-color: #f8fafc;
+    color: #291e18;
+    background-color: #faf7f2;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
@@ -66,13 +77,13 @@ html, body {
 h1, h2, h3, h4, h5, h6 {
     font-weight: 700;
     letter-spacing: -0.02em;
-    color: #0f172a;
+    color: #1c120c;
 }
 
 /* Modern Card Component */
 .card {
     border-radius: var(--radius-md);
-    border: 1px solid rgba(226, 232, 240, 0.8);
+    border: 1px solid rgba(215, 204, 193, 0.65);
     background: #ffffff;
     box-shadow: var(--shadow-card);
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
@@ -85,7 +96,7 @@ h1, h2, h3, h4, h5, h6 {
 .card-interactive:hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-hover);
-    border-color: rgba(99, 102, 241, 0.3);
+    border-color: rgba(162, 96, 49, 0.4);
 }
 
 /* Glassmorphism Accents */
@@ -126,12 +137,12 @@ h1, h2, h3, h4, h5, h6 {
     background: var(--gradient-primary);
     border: none;
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    box-shadow: 0 4px 12px rgba(120, 53, 15, 0.25);
 }
 
 .btn-primary:hover, .btn-primary:focus {
-    background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
-    box-shadow: 0 6px 18px rgba(79, 70, 229, 0.4);
+    background: linear-gradient(135deg, #592708 0%, #8b4513 100%);
+    box-shadow: 0 6px 18px rgba(120, 53, 15, 0.35);
     color: #ffffff;
 }
 
@@ -293,21 +304,21 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .modern-table thead th {
-    background-color: #f8fafc;
-    color: #64748b;
+    background-color: #f7f3ee;
+    color: #7c6f64;
     font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     padding: 0.85rem 1rem;
     border-top: none;
-    border-bottom: 1.5px solid #e2e8f0;
+    border-bottom: 1.5px solid #ebe2d9;
 }
 
 .modern-table tbody td {
     padding: 1rem;
     vertical-align: middle;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #f2ece4;
 }
 
 .modern-table tbody tr {
@@ -315,7 +326,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .modern-table tbody tr:hover {
-    background-color: #f8fafc;
+    background-color: #fcf9f5;
 }
 
 /* User Avatar Bubble */
@@ -373,7 +384,7 @@ h1, h2, h3, h4, h5, h6 {
 .toast-title {
     font-weight: 700;
     font-size: 0.9rem;
-    color: #0f172a;
+    color: #1c120c;
 }
 
 .toast-msg {

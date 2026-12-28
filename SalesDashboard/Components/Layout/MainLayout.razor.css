@@ -1,16 +1,16 @@
 .ecommerce-shell {
-    background-color: #f8fafc;
+    background-color: #faf7f2;
     min-height: 100vh;
 }
 
 .demo-role-bar {
     font-size: 0.775rem;
-    background-color: #0b0f19 !important;
+    background-color: #140c08 !important;
 }
 
 .footer-modern {
-    background: #0f172a;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: #1c120c;
+    border-top: 1px solid rgba(212, 154, 106, 0.15);
 }
 
 .hover-white:hover {

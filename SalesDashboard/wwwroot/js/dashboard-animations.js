@@ -120,8 +120,8 @@
             orb.style.width = '16px';
             orb.style.height = '16px';
             orb.style.borderRadius = '50%';
-            orb.style.backgroundColor = '#6366f1';
-            orb.style.boxShadow = '0 0 14px #6366f1, 0 0 24px rgba(99, 102, 241, 0.6)';
+            orb.style.backgroundColor = '#965d34';
+            orb.style.boxShadow = '0 0 14px #c97a3e, 0 0 24px rgba(201, 122, 62, 0.6)';
             orb.style.pointerEvents = 'none';
             document.body.appendChild(orb);
 
@@ -156,22 +156,23 @@
                 fire(0.25, {
                     spread: 26,
                     startVelocity: 55,
-                    colors: ['#4f46e5', '#06b6d4', '#10b981']
+                    colors: ['#78350f', '#965d34', '#c97a3e']
                 });
                 fire(0.2, {
                     spread: 60,
-                    colors: ['#f59e0b', '#ec4899', '#8b5cf6']
+                    colors: ['#f59e0b', '#d97706', '#b45309']
                 });
                 fire(0.35, {
                     spread: 100,
                     decay: 0.91,
-                    scalar: 0.8
+                    scalar: 0.8,
+                    colors: ['#78350f', '#e29d62', '#fef3c7']
                 });
                 fire(0.1, {
                     spread: 120,
                     startVelocity: 25,
                     decay: 0.92,
-                    colors: ['#3b82f6', '#10b981', '#f43f5e']
+                    colors: ['#2d6a4f', '#c97a3e', '#78350f']
                 });
                 fire(0.1, {
                     spread: 120,
@@ -279,17 +280,31 @@
         const toggler = document.querySelector('.navbar-toggler');
         if (!nav || !nav.classList.contains('show')) return;
 
-        // If clicking a link inside the nav menu, close it
-        if (e.target.closest('#navbarContent .nav-link') || e.target.closest('#navbarContent a.btn')) {
-            nav.classList.remove('show');
-            if (toggler) toggler.setAttribute('aria-expanded', 'false');
+        // If clicking a link or button inside the nav menu, close it
+        if (e.target.closest('#navbarContent .nav-link') || e.target.closest('#navbarContent a.btn') || e.target.closest('#navbarContent button')) {
+            if (window.bootstrap && bootstrap.Collapse) {
+                bootstrap.Collapse.getOrCreateInstance(nav, { toggle: false }).hide();
+            } else {
+                nav.classList.remove('show');
+            }
+            if (toggler) {
+                toggler.setAttribute('aria-expanded', 'false');
+                toggler.classList.add('collapsed');
+            }
             return;
         }
 
         // If clicking outside both navbarContent and the toggler, close it
         if (!e.target.closest('#navbarContent') && !e.target.closest('.navbar-toggler')) {
-            nav.classList.remove('show');
-            if (toggler) toggler.setAttribute('aria-expanded', 'false');
+            if (window.bootstrap && bootstrap.Collapse) {
+                bootstrap.Collapse.getOrCreateInstance(nav, { toggle: false }).hide();
+            } else {
+                nav.classList.remove('show');
+            }
+            if (toggler) {
+                toggler.setAttribute('aria-expanded', 'false');
+                toggler.classList.add('collapsed');
+            }
         }
     });
 })();
