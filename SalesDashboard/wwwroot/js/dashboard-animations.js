@@ -47,20 +47,32 @@
         // Animate count-up numbers in KPI cards
         animateCounters: function (container) {
             if (!window.gsap) return;
-            const root = container || document;
-            const counters = root.querySelectorAll('[data-counter-target]:not(.counter-animated)');
+            const root = container ? (typeof container === 'string' ? document.querySelector(container) : container) : document;
+            if (!root) return;
+            const counters = root.querySelectorAll('[data-counter-target]');
 
             counters.forEach(el => {
-                el.classList.add('counter-animated');
-                const targetVal = parseFloat(el.getAttribute('data-counter-target') || '0');
+                const targetAttr = el.getAttribute('data-counter-target');
+                if (targetAttr === null || targetAttr === '') return;
+                const targetVal = parseFloat(targetAttr) || 0;
+
+                const lastVal = el._lastAnimatedVal;
+                // If already animated to this exact target, don't restart animation
+                if (lastVal !== undefined && lastVal === targetVal) {
+                    return;
+                }
+
+                el._lastAnimatedVal = targetVal;
                 const prefix = el.getAttribute('data-counter-prefix') || '';
                 const suffix = el.getAttribute('data-counter-suffix') || '';
                 const decimals = parseInt(el.getAttribute('data-counter-decimals') || '0', 10);
 
-                const obj = { val: 0 };
+                const startVal = lastVal !== undefined ? lastVal : 0;
+                const obj = { val: startVal };
+
                 gsap.to(obj, {
                     val: targetVal,
-                    duration: 1.4,
+                    duration: 1.2,
                     ease: "power2.out",
                     onUpdate: function () {
                         let formatted;
@@ -248,12 +260,12 @@
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
             DashboardAnimations.initPage();
-        }, 100);
+        }, 80);
     });
 
     document.addEventListener('DOMContentLoaded', () => {
         DashboardAnimations.initPage();
-        observer.observe(document.body, { childList: true, subtree: true });
+        observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-counter-target'] });
     });
 
     // Also listen to Blazor enhanced navigation events

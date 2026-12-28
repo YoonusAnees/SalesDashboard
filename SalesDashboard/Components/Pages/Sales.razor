@@ -308,6 +308,18 @@
 
     protected override async Task OnInitializedAsync() => await LoadData();
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("DashboardAnimations.animateCounters");
+        }
+        catch
+        {
+            // Silently ignore during prerender or circuit disconnect
+        }
+    }
+
     private async Task LoadData()
     {
         allSales = await SalesService.GetSalesAsync();
