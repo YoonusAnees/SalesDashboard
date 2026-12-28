@@ -20,6 +20,13 @@ namespace SalesDashboard.Models
         [Range(0, 1000000, ErrorMessage = "Stock Quantity cannot be negative.")]
         public int StockQuantity { get; set; }
 
+        public string? Description { get; set; }
+
+        public string? ImageUrl { get; set; }
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; } = [];
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public ICollection<Sale> Sales { get; set; } = new List<Sale>();

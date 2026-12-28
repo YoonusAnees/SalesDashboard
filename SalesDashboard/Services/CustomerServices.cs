@@ -3,34 +3,39 @@ using SalesDashboard.Data;
 using SalesDashboard.Models;
 using SalesDashboard.Services.Interfaces;
 
-namespace SalesDashboard.Services
+namespace SalesDashboard.Services;
+
+public class CustomerServices : ICustomerService
 {
-    public class CustomerServices : ICustomerService
+    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+
+    public CustomerServices(IDbContextFactory<AppDbContext> dbFactory)
     {
-        private readonly AppDbContext _db;
+        _dbFactory = dbFactory;
+    }
 
-        public CustomerServices(AppDbContext db)
+    public async Task<List<Customer>> GetCustomersAsync()
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        return await db.Customers.OrderBy(c => c.FullName).ToListAsync();
+    }
+
+    public async Task AddCustomerAsync(Customer customer)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        customer.CreatedAt = DateTime.UtcNow;
+        db.Customers.Add(customer);
+        await db.SaveChangesAsync();
+    }
+
+    public async Task DeleteCustomerAsync(int id)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        var customer = await db.Customers.FindAsync(id);
+        if (customer is not null)
         {
-            _db = db;
-        }
-
-        public async Task<List<Customer>> GetCustomersAsync() => await _db.Customers.OrderBy(c => c.FullName).ToListAsync();
-
-        public async Task AddCustomerAsync (Customer customer)
-        {
-            customer.CreatedAt = DateTime.UtcNow;
-            _db.Customers.Add(customer);
-            await _db.SaveChangesAsync();
-        }
-
-        public async Task DeleteCustomerAsync(int Id)
-        {
-            var customer = await _db.Customers.FindAsync(Id);
-            if(customer is not null)
-            {
-                _db.Customers.Remove(customer);
-                await _db.SaveChangesAsync();
-            }
+            db.Customers.Remove(customer);
+            await db.SaveChangesAsync();
         }
     }
 }

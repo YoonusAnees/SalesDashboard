@@ -15,8 +15,17 @@ public partial class Program
         builder.Services.AddRazorComponents()
             .AddInteractiveServerComponents();
 
-        builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+        builder.Services.AddDbContextFactory<AppDbContext>(options =>
+      options.UseSqlServer(
+          builder.Configuration.GetConnectionString("DefaultConnection"),
+          sqlOptions => sqlOptions.EnableRetryOnFailure(
+              maxRetryCount: 5,
+              maxRetryDelay: TimeSpan.FromSeconds(10),
+              errorNumbersToAdd: null)));
+
+        // Needed so AddIdentity's AddEntityFrameworkStores<AppDbContext>() can resolve AppDbContext
+        builder.Services.AddScoped(p =>
+            p.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext());
 
         // 1. Register Identity (Authentication + Roles)
         builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -42,6 +51,9 @@ public partial class Program
         builder.Services.AddScoped<ICustomerService, CustomerServices>();
         builder.Services.AddScoped<IProductService, ProductServices>();
         builder.Services.AddScoped<ISalesService, SalesServices>();
+        builder.Services.AddScoped<IOrderService, OrderService>();
+        builder.Services.AddScoped<ICartService, CartService>();
+
 
         var app = builder.Build();
 
@@ -51,7 +63,7 @@ public partial class Program
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-            string[] roles = ["Admin", "Cashier"];
+            string[] roles = ["Admin", "Cashier", "Customer"];
             foreach (var role in roles)
             {
                 if (!await roleManager.RoleExistsAsync(role))
@@ -90,6 +102,12 @@ public partial class Program
 
         app.MapRazorComponents<App>()
             .AddInteractiveServerRenderMode();
+
+        app.MapPost("/account/logout", async (SignInManager<ApplicationUser> signInManager) =>
+        {
+            await signInManager.SignOutAsync();
+            return Results.Redirect("/login");
+        });
 
         app.Run();
     }

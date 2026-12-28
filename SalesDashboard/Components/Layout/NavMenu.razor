@@ -1,34 +1,123 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">SalesDashboard</a>
+﻿@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+@using SalesDashboard.Services.Interfaces
+@inject ICartService CartService
+@inject AuthenticationStateProvider AuthStateProvider
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+    <div class="container">
+        <!-- Brand -->
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="">
+            <span class="brand-badge bg-primary text-white rounded-2 px-2 py-1">SD</span>
+            <span>SalesDashboard</span>
+        </a>
+
+        <!-- Mobile Hamburger Button -->
+        <button class="navbar-toggler" type="button" @onclick="ToggleNavMenu" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Collapsible Nav Links -->
+        <div class="collapse navbar-collapse @(collapseNavMenu ? "" : "show")">
+            <!-- Left Navigation -->
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="" Match="NavLinkMatch.All" @onclick="CloseNavMenu">
+                        Home
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="shop" @onclick="CloseNavMenu">
+                        Shop
+                    </NavLink>
+                </li>
+
+                <!-- Customer Links -->
+                <AuthorizeView>
+                    <Authorized>
+                        <li class="nav-item">
+                            <NavLink class="nav-link" href="my-orders" @onclick="CloseNavMenu">
+                                My Orders
+                            </NavLink>
+                        </li>
+                    </Authorized>
+                </AuthorizeView>
+
+                <!-- Admin-Only Management Links -->
+                <AuthorizeView Roles="Admin">
+                    <Authorized>
+                        <li class="nav-item">
+                            <NavLink class="nav-link text-warning" href="customers" @onclick="CloseNavMenu">
+                                Customers
+                            </NavLink>
+                        </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link text-warning" href="products" @onclick="CloseNavMenu">
+                                Products
+                            </NavLink>
+                        </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link text-warning" href="sales" @onclick="CloseNavMenu">
+                                Sales
+                            </NavLink>
+                        </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link text-warning" href="admin/orders" @onclick="CloseNavMenu">
+                                Orders
+                            </NavLink>
+                        </li>
+                    </Authorized>
+                </AuthorizeView>
+            </ul>
+
+            <!-- Right Actions: Cart + Auth -->
+            <div class="d-flex align-items-center gap-2">
+                <!-- Cart Button with Live Badge -->
+                <a href="cart" class="btn btn-outline-light position-relative me-1" @onclick="CloseNavMenu">
+                    <span>Cart</span>
+                    @if (cartCount > 0)
+                    {
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            @cartCount
+                        </span>
+                    }
+                </a>
+
+                <AuthorizeView>
+                    <Authorized>
+                        <span class="text-light small d-none d-lg-inline me-1">
+                            @context.User.Identity?.Name
+                        </span>
+                        <form action="/account/logout" method="post" class="m-0">
+                            <AntiforgeryToken />
+                            <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+                        </form>
+                    </Authorized>
+                    <NotAuthorized>
+                        <a href="login" class="btn btn-outline-light btn-sm" @onclick="CloseNavMenu">Login</a>
+                        <a href="register" class="btn btn-primary btn-sm" @onclick="CloseNavMenu">Register</a>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+        </div>
     </div>
-</div>
+</nav>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+@code {
+    private bool collapseNavMenu = true;
+    private int cartCount = 0;
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
+    private void ToggleNavMenu() => collapseNavMenu = !collapseNavMenu;
+    private void CloseNavMenu() => collapseNavMenu = true;
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="customers">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Customer
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="products">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Product
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="sales">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Sales
-            </NavLink>
-        </div>
-    </nav>
-</div>
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
+        if (!string.IsNullOrEmpty(userId))
+        {
+            cartCount = await CartService.GetCartCountAsync(userId);
+        }
+    }
+}

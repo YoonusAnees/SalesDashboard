@@ -5,6 +5,7 @@
 @inject IProductService ProductServices
 @using SalesDashboard.Models
 @using SalesDashboard.Services.Interfaces
+@using static SalesDashboard.DTO.PosDtos
 
 <PageTitle>Sales Dashboard</PageTitle>
 
@@ -15,7 +16,7 @@
     <div class="col-md-4">
         <div class="card p-3 bg-light">
             <h6>Total Revenue (Completed)</h6>
-            <h3>LKR @dashboardSummary.CompletedRevenue.ToString("N2")</h3>
+            <h3>LKR @dashboardSummary.TotalCompletedRevenue.ToString("N2")</h3>
         </div>
     </div>
     <div class="col-md-4">
@@ -27,7 +28,7 @@
     <div class="col-md-4">
         <div class="card p-3 bg-light">
             <h6>Registered Customers</h6>
-            <h3>@customers.Count</h3>
+            <h3>@dashboardSummary.RegisteredCustomerCount</h3>
         </div>
     </div>
 </div>
@@ -117,7 +118,7 @@
 
 @code {
     private List<Sale> allSales = new();
-    private SalesDashboardSummary dashboardSummary = new(0m, 0);
+    private DashboardSummeryDto dashboardSummary = new(0m, 0, 0, 0);
     private List<Customer> customers = new();
     private List<Product> products = new();
     private Sale newSale = new();
@@ -151,11 +152,13 @@
 
         newSale = new();
         await LoadData();
+        StateHasChanged();
     }
 
     private async Task DeleteSale(int id)
     {
         await SalesService.DeleteSaleAsync(id);
         await LoadData();
+        StateHasChanged();
     }
 }
