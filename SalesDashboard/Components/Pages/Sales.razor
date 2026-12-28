@@ -296,15 +296,15 @@
             ? eCommerceOrders
             : eCommerceOrders.Where(o =>
                 o.Id.ToString().Contains(filterText) ||
-                (o.User != null && o.User.FullName.Contains(filterText, StringComparison.OrdinalIgnoreCase)) ||
-                o.Status.Contains(filterText, StringComparison.OrdinalIgnoreCase)).ToList();
+                (o.User != null && !string.IsNullOrEmpty(o.User.FullName) && o.User.FullName.Contains(filterText, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrEmpty(o.Status) && o.Status.Contains(filterText, StringComparison.OrdinalIgnoreCase))).ToList();
 
     private List<Sale> FilteredPosSales =>
         string.IsNullOrWhiteSpace(filterText)
             ? allSales
             : allSales.Where(s =>
-                (s.Customer != null && s.Customer.FullName.Contains(filterText, StringComparison.OrdinalIgnoreCase)) ||
-                (s.Product != null && s.Product.Name.Contains(filterText, StringComparison.OrdinalIgnoreCase))).ToList();
+                (s.Customer != null && !string.IsNullOrEmpty(s.Customer.FullName) && s.Customer.FullName.Contains(filterText, StringComparison.OrdinalIgnoreCase)) ||
+                (s.Product != null && !string.IsNullOrEmpty(s.Product.Name) && s.Product.Name.Contains(filterText, StringComparison.OrdinalIgnoreCase))).ToList();
 
     protected override async Task OnInitializedAsync() => await LoadData();
 

@@ -26,7 +26,7 @@
             </div>
         }
 
-        <EditForm Model="CurrentInput" method="post" OnValidSubmit="RegisterUser" FormName="register">
+        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register">
             <DataAnnotationsValidator />
             <ValidationSummary class="text-danger small mb-3" />
 
@@ -34,7 +34,7 @@
                 <label class="form-label small fw-semibold">Full Name</label>
                 <div class="input-group">
                     <span class="input-group-text bg-light text-muted"><i class="bi bi-person"></i></span>
-                    <InputText @bind-Value="CurrentInput.FullName" class="form-control" placeholder="e.g. Kasun Perera" />
+                    <InputText @bind-Value="Input.FullName" class="form-control" placeholder="e.g. Kasun Perera" />
                 </div>
             </div>
 
@@ -42,7 +42,7 @@
                 <label class="form-label small fw-semibold">Email Address</label>
                 <div class="input-group">
                     <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope"></i></span>
-                    <InputText @bind-Value="CurrentInput.Email" class="form-control" placeholder="you@example.com" />
+                    <InputText @bind-Value="Input.Email" class="form-control" placeholder="you@example.com" />
                 </div>
             </div>
 
@@ -50,7 +50,7 @@
                 <label class="form-label small fw-semibold">Password</label>
                 <div class="input-group">
                     <span class="input-group-text bg-light text-muted"><i class="bi bi-key"></i></span>
-                    <InputText type="password" @bind-Value="CurrentInput.Password" class="form-control" placeholder="Min 6 characters" />
+                    <InputText type="password" @bind-Value="Input.Password" class="form-control" placeholder="Min 6 characters" />
                 </div>
             </div>
 
@@ -58,7 +58,7 @@
                 <label class="form-label small fw-semibold">Confirm Password</label>
                 <div class="input-group">
                     <span class="input-group-text bg-light text-muted"><i class="bi bi-check2-circle"></i></span>
-                    <InputText type="password" @bind-Value="CurrentInput.ConfirmPassword" class="form-control" placeholder="Re-enter password" />
+                    <InputText type="password" @bind-Value="Input.ConfirmPassword" class="form-control" placeholder="Re-enter password" />
                 </div>
             </div>
 
@@ -77,16 +77,11 @@
 
 @code {
     [SupplyParameterFromForm]
-    private RegisterModel? Input { get; set; }
-
-    private RegisterModel CurrentInput => Input ??= new();
+    private RegisterModel Input { get; set; } = default!;
 
     private string errorMessage = string.Empty;
 
-    protected override void OnInitialized()
-    {
-        Input ??= new();
-    }
+    protected override void OnInitialized() => Input ??= new();
 
     private async Task RegisterUser()
     {
@@ -94,14 +89,14 @@
 
         var user = new ApplicationUser
         {
-            UserName = CurrentInput.Email,
-            Email = CurrentInput.Email,
-            FullName = CurrentInput.FullName,
+            UserName = Input.Email,
+            Email = Input.Email,
+            FullName = Input.FullName,
             CreateAt = DateTime.UtcNow,
             EmailConfirmed = true
         };
 
-        var result = await UserManager.CreateAsync(user, CurrentInput.Password);
+        var result = await UserManager.CreateAsync(user, Input.Password);
         if (!result.Succeeded)
         {
             errorMessage = string.Join(" ", result.Errors.Select(e => e.Description));

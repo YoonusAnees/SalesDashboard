@@ -27,25 +27,28 @@
             </div>
         }
 
-        <!-- Quick 1-Click Demo Logins -->
+        <!-- Quick 1-Click Demo Logins (JavaScript-powered so it works seamlessly in SSR) -->
         <div class="mb-4 p-3 bg-light rounded-3 border">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="small fw-bold text-dark"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Quick Demo Autofill:</span>
             </div>
             <div class="d-flex gap-2 flex-wrap">
-                <button type="button" class="btn btn-sm btn-outline-warning text-dark flex-grow-1" @onclick="FillAdmin">
+                <button type="button" class="btn btn-sm btn-outline-warning text-dark flex-grow-1"
+                        onclick="document.getElementById('emailInput').value='admin@pos.com'; document.getElementById('passInput').value='Admin123';">
                     Admin
                 </button>
-                <button type="button" class="btn btn-sm btn-outline-info text-dark flex-grow-1" @onclick="FillCashier">
+                <button type="button" class="btn btn-sm btn-outline-info text-dark flex-grow-1"
+                        onclick="document.getElementById('emailInput').value='cashier@pos.com'; document.getElementById('passInput').value='Cashier123';">
                     Cashier
                 </button>
-                <button type="button" class="btn btn-sm btn-outline-primary flex-grow-1" @onclick="FillCustomer">
+                <button type="button" class="btn btn-sm btn-outline-primary flex-grow-1"
+                        onclick="document.getElementById('emailInput').value='customer@store.com'; document.getElementById('passInput').value='Customer123';">
                     Customer
                 </button>
             </div>
         </div>
 
-        <EditForm Model="CurrentInput" method="post" OnValidSubmit="LoginUser" FormName="login">
+        <EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login">
             <DataAnnotationsValidator />
             <ValidationSummary class="text-danger small mb-3" />
 
@@ -53,7 +56,7 @@
                 <label class="form-label small fw-semibold">Email Address</label>
                 <div class="input-group">
                     <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope"></i></span>
-                    <InputText @bind-Value="CurrentInput.Email" class="form-control" placeholder="name@example.com" />
+                    <InputText @bind-Value="Input.Email" class="form-control" id="emailInput" placeholder="name@example.com" />
                 </div>
             </div>
 
@@ -63,12 +66,12 @@
                 </div>
                 <div class="input-group">
                     <span class="input-group-text bg-light text-muted"><i class="bi bi-key"></i></span>
-                    <InputText type="password" @bind-Value="CurrentInput.Password" class="form-control" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" />
+                    <InputText type="password" @bind-Value="Input.Password" class="form-control" id="passInput" placeholder="••••••" />
                 </div>
             </div>
 
             <div class="form-check mb-4">
-                <InputCheckbox @bind-Value="CurrentInput.RememberMe" class="form-check-input" id="rememberMe" />
+                <InputCheckbox @bind-Value="Input.RememberMe" class="form-check-input" id="rememberMe" />
                 <label class="form-check-label small" for="rememberMe">Remember me on this browser</label>
             </div>
 
@@ -87,43 +90,23 @@
 
 @code {
     [SupplyParameterFromForm]
-    private LoginModel? Input { get; set; }
+    private LoginModel Input { get; set; } = default!;
 
-    private LoginModel CurrentInput => Input ??= new();
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
 
     private string errorMessage = string.Empty;
 
-    protected override void OnInitialized()
-    {
-        Input ??= new();
-    }
-
-    private void FillAdmin()
-    {
-        CurrentInput.Email = "admin@pos.com";
-        CurrentInput.Password = "Admin123";
-    }
-
-    private void FillCashier()
-    {
-        CurrentInput.Email = "cashier@pos.com";
-        CurrentInput.Password = "Cashier123";
-    }
-
-    private void FillCustomer()
-    {
-        CurrentInput.Email = "customer@store.com";
-        CurrentInput.Password = "Customer123";
-    }
+    protected override void OnInitialized() => Input ??= new();
 
     private async Task LoginUser()
     {
         errorMessage = string.Empty;
 
         var result = await SignInManager.PasswordSignInAsync(
-            CurrentInput.Email,
-            CurrentInput.Password,
-            isPersistent: CurrentInput.RememberMe,
+            Input.Email,
+            Input.Password,
+            isPersistent: Input.RememberMe,
             lockoutOnFailure: false);
 
         if (!result.Succeeded)
@@ -132,7 +115,13 @@
             return;
         }
 
-        var user = await UserManager.FindByEmailAsync(CurrentInput.Email);
+        if (!string.IsNullOrEmpty(ReturnUrl) && UrlIsLocal(ReturnUrl))
+        {
+            Navigation.NavigateTo(ReturnUrl, forceLoad: true);
+            return;
+        }
+
+        var user = await UserManager.FindByEmailAsync(Input.Email);
         if (user is not null && await UserManager.IsInRoleAsync(user, "Admin"))
         {
             Navigation.NavigateTo("/sales", forceLoad: true);
@@ -147,12 +136,15 @@
         }
     }
 
+    private static bool UrlIsLocal(string url) =>
+        !string.IsNullOrEmpty(url) && (url.StartsWith("/") && !url.StartsWith("//") && !url.StartsWith("/\\"));
+
     public sealed class LoginModel
     {
-        [Required, EmailAddress]
+        [Required(ErrorMessage = "The Email field is required."), EmailAddress]
         public string Email { get; set; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = "The Password field is required.")]
         public string Password { get; set; } = string.Empty;
 
         public bool RememberMe { get; set; }
