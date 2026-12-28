@@ -148,7 +148,7 @@ else
         width: 80px;
         height: 80px;
         border-radius: 50%;
-        background: #f1f5f9;
+        background: #f5efe7;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -160,6 +160,19 @@ else
 
     .order-progress-tracker {
         position: relative;
+        background: #faf5ef !important;
+        border-color: #ebe0d4 !important;
+    }
+
+    .order-progress-tracker > div::before {
+        content: '';
+        position: absolute;
+        top: 18px;
+        left: 10%;
+        right: 10%;
+        height: 2px;
+        background: #ded2c5;
+        z-index: 0;
     }
 
     .step-point {
@@ -168,8 +181,9 @@ else
         align-items: center;
         position: relative;
         z-index: 1;
-        opacity: 0.5;
+        opacity: 0.6;
         transition: opacity 0.3s ease;
+        flex: 1;
     }
 
     .step-point.step-active {
@@ -181,13 +195,13 @@ else
         height: 36px;
         border-radius: 50%;
         background: #ffffff;
-        border: 2px solid #cbd5e1;
+        border: 2px solid #d4c6b8;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 1rem;
-        color: #64748b;
-        margin-bottom: 4px;
+        color: #7c6f64;
+        margin-bottom: 6px;
     }
 
     .step-point.step-active .step-dot {
@@ -198,9 +212,9 @@ else
     }
 
     .step-label {
-        font-size: 0.75rem;
+        font-size: 0.76rem;
         font-weight: 600;
-        color: #475569;
+        color: #5c4e43;
     }
 </style>
 

@@ -1,96 +1,79 @@
 @inherits LayoutComponentBase
 
 <div class="ecommerce-shell d-flex flex-column min-vh-100">
-    <!-- Quick Demo Bar for pair programming & testing -->
-    <div class="demo-role-bar py-1 px-3 bg-dark border-bottom border-secondary-subtle small text-white-50 d-none d-md-block">
-        <div class="container d-flex justify-content-between align-items-center">
-            <div class="d-flex align-items-center gap-2">
-                <span class="pulse-dot pulse-green"></span>
-                <span class="text-white-50">Demo Credentials:</span>
-                <span class="badge bg-dark text-white border border-secondary-subtle font-monospace">admin@pos.com / Admin123</span>
-                <span class="badge bg-dark text-white border border-secondary-subtle font-monospace">cashier@pos.com / Cashier123</span>
-                <span class="badge bg-dark text-white border border-secondary-subtle font-monospace">customer@store.com / Customer123</span>
-            </div>
-            <div class="d-flex align-items-center gap-3">
-                <span class="text-white-50 small"><i class="bi bi-shield-check text-success me-1"></i>Enterprise Inventory Guard</span>
-                <span class="text-white-50 small"><i class="bi bi-arrow-repeat text-warning me-1"></i>Live Omnichannel Sync</span>
-            </div>
-        </div>
-    </div>
-
     <!-- Top Storefront Navbar -->
     <NavMenu />
 
     <!-- Main Page Content with GSAP wrapper -->
     <main class="flex-grow-1" id="main-content">
-        <div class="container py-4">
+        <div class="container-xxl px-3 px-md-4 px-xl-5 py-4 py-lg-5">
             @Body
         </div>
     </main>
 
     <!-- Storefront Footer -->
     <footer class="footer-modern py-5 mt-auto">
-        <div class="container">
-            <div class="row gy-4">
+        <div class="container-xxl px-3 px-md-4 px-xl-5">
+            <div class="row gy-4 justify-content-between">
                 <div class="col-lg-4 col-md-6">
                     <div class="d-flex align-items-center gap-2 mb-3">
-                        <div class="brand-icon-box shadow-sm" style="width: 32px; height: 32px; font-size: 1rem;">
+                        <div class="brand-icon-box shadow-sm" style="width: 34px; height: 34px; font-size: 1rem;">
                             <i class="bi bi-bar-chart-fill text-white"></i>
                         </div>
                         <h5 class="mb-0 fw-bold text-white">Sales<span class="text-primary-accent">Dashboard</span></h5>
                     </div>
-                    <p class="text-secondary small mb-3">
+                    <p class="footer-muted small mb-3">
                         Enterprise-level omnichannel retail and intelligent point-of-sale management system engineered for seamless online storefront operations and rapid in-store checkout.
                     </p>
                     <div class="d-flex flex-wrap gap-2">
-                        <span class="badge bg-dark-subtle text-light border border-secondary-subtle">Omnichannel Retail</span>
-                        <span class="badge bg-dark-subtle text-light border border-secondary-subtle">Real-Time Inventory</span>
-                        <span class="badge bg-dark-subtle text-light border border-secondary-subtle">POS Terminal</span>
-                        <span class="badge bg-dark-subtle text-light border border-secondary-subtle">Sales Analytics</span>
+                        <span class="footer-pill">Omnichannel Retail</span>
+                        <span class="footer-pill">Real-Time Inventory</span>
+                        <span class="footer-pill">POS Terminal</span>
+                        <span class="footer-pill">Sales Analytics</span>
                     </div>
                 </div>
 
                 <div class="col-lg-2 col-md-3 col-6">
                     <h6 class="text-white fw-bold mb-3">Storefront</h6>
-                    <ul class="list-unstyled text-secondary small d-flex flex-column gap-2 mb-0">
-                        <li><a href="shop" class="text-decoration-none text-secondary hover-white">Browse Shop</a></li>
-                        <li><a href="cart" class="text-decoration-none text-secondary hover-white">Shopping Cart</a></li>
-                        <li><a href="my-orders" class="text-decoration-none text-secondary hover-white">My Orders</a></li>
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                        <li><a href="shop" class="text-decoration-none footer-link">Browse Shop</a></li>
+                        <li><a href="cart" class="text-decoration-none footer-link">Shopping Cart</a></li>
+                        <li><a href="my-orders" class="text-decoration-none footer-link">My Orders</a></li>
                     </ul>
                 </div>
 
                 <div class="col-lg-2 col-md-3 col-6">
                     <h6 class="text-white fw-bold mb-3">Operations</h6>
-                    <ul class="list-unstyled text-secondary small d-flex flex-column gap-2 mb-0">
-                        <li><a href="pos" class="text-decoration-none text-secondary hover-white">POS Terminal</a></li>
-                        <li><a href="sales" class="text-decoration-none text-secondary hover-white">Sales Analytics</a></li>
-                        <li><a href="products" class="text-decoration-none text-secondary hover-white">Inventory</a></li>
-                        <li><a href="customers" class="text-decoration-none text-secondary hover-white">Customers</a></li>
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                        <li><a href="pos" class="text-decoration-none footer-link">POS Terminal</a></li>
+                        <li><a href="sales" class="text-decoration-none footer-link">Sales Analytics</a></li>
+                        <li><a href="products" class="text-decoration-none footer-link">Inventory</a></li>
+                        <li><a href="customers" class="text-decoration-none footer-link">Customers</a></li>
                     </ul>
                 </div>
 
-                <div class="col-lg-4 col-md-12">
+                <div class="col-lg-3 col-md-12">
                     <h6 class="text-white fw-bold mb-3">Enterprise Capabilities</h6>
-                    <p class="text-secondary small mb-2">
-                        <i class="bi bi-check2-circle text-success me-1"></i> Real-time inventory protection prevents overselling
+                    <p class="footer-muted small mb-2">
+                        <i class="bi bi-check2-circle text-success-accent me-1"></i> Real-time inventory protection prevents overselling
                     </p>
-                    <p class="text-secondary small mb-2">
-                        <i class="bi bi-check2-circle text-success me-1"></i> Multi-tier role-based access control &amp; session security
+                    <p class="footer-muted small mb-2">
+                        <i class="bi bi-check2-circle text-success-accent me-1"></i> Multi-tier role-based access control &amp; session security
                     </p>
-                    <p class="text-secondary small mb-0">
-                        <i class="bi bi-check2-circle text-success me-1"></i> Fully responsive omnichannel experience across all devices
+                    <p class="footer-muted small mb-0">
+                        <i class="bi bi-check2-circle text-success-accent me-1"></i> Responsive omnichannel experience across all devices
                     </p>
                 </div>
             </div>
 
-            <hr class="border-secondary-subtle my-4" />
+            <hr class="footer-divider my-4" />
 
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-secondary">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small footer-muted">
                 <div>&copy; @DateTime.UtcNow.Year SalesDashboard Inc. All rights reserved.</div>
                 <div class="d-flex gap-3">
-                    <a href="" class="text-decoration-none text-secondary hover-white">Privacy Policy</a>
-                    <a href="" class="text-decoration-none text-secondary hover-white">Terms of Service</a>
-                    <a href="" class="text-decoration-none text-secondary hover-white">Support</a>
+                    <a href="" class="text-decoration-none footer-link">Privacy Policy</a>
+                    <a href="" class="text-decoration-none footer-link">Terms of Service</a>
+                    <a href="" class="text-decoration-none footer-link">Support</a>
                 </div>
             </div>
         </div>

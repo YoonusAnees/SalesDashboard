@@ -1,143 +1,307 @@
 /* NavMenu Scoped Styling */
-.brand-icon-box {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #78350f 0%, #c97a3e 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.15rem;
+.site-header {
+    z-index: 1030;
+}
+
+.site-navbar {
+    background: rgba(28, 18, 12, 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(212, 154, 106, 0.18);
+    min-height: 68px;
+}
+
+.nav-inner {
+    min-height: 68px;
 }
 
 .brand-text {
     font-weight: 800;
-    line-height: 1.1;
-}
-
-.text-primary-accent {
-    color: #e29d62;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
 }
 
 .badge-sub {
-    font-size: 0.65rem;
-    letter-spacing: 0.08em;
+    font-size: 0.62rem;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
     font-weight: 600;
+    color: rgba(235, 222, 209, 0.65);
+    line-height: 1.1;
 }
 
-.custom-nav-link {
-    font-weight: 500;
-    font-size: 0.925rem;
-    padding: 0.5rem 0.85rem;
-    border-radius: 8px;
-    color: #d7ccc8 !important;
-    transition: all 0.2s ease;
+.site-navbar ::deep .nav-links-list .nav-item {
     display: flex;
     align-items: center;
 }
 
-.custom-nav-link:hover {
-    color: #ffffff !important;
-    background: rgba(255, 255, 255, 0.08);
+.site-navbar ::deep .nav-divider {
+    width: 1px;
+    height: 22px;
+    background: rgba(212, 154, 106, 0.24);
+    margin: 0 0.4rem;
+    align-self: center;
 }
 
-.custom-nav-link.active {
+.site-navbar ::deep .custom-nav-link {
+    font-weight: 500;
+    font-size: 0.875rem;
+    padding: 0.48rem 0.72rem;
+    border-radius: 9px;
+    color: rgba(242, 232, 222, 0.82) !important;
+    transition: color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.25;
+}
+
+.site-navbar ::deep .custom-nav-link i {
+    font-size: 0.92rem;
+    opacity: 0.88;
+}
+
+.site-navbar ::deep .custom-nav-link:hover {
     color: #ffffff !important;
-    background: rgba(162, 96, 49, 0.3);
+    background: rgba(255, 248, 240, 0.09);
+}
+
+.site-navbar ::deep .custom-nav-link.active {
+    color: #ffffff !important;
+    background: rgba(201, 122, 62, 0.26);
+    box-shadow: inset 0 0 0 1px rgba(226, 157, 98, 0.38);
     font-weight: 600;
 }
 
-.nav-highlight-pos {
-    color: #e29d62 !important;
+.site-navbar ::deep .nav-highlight-pos {
+    color: #f0bc8d !important;
 }
 
-.nav-highlight-pos:hover {
-    background: rgba(226, 157, 98, 0.15) !important;
+.site-navbar ::deep .nav-highlight-pos:hover {
+    color: #fff8f0 !important;
+    background: rgba(226, 157, 98, 0.16) !important;
 }
 
-.nav-highlight-pos.active {
-    background: rgba(226, 157, 98, 0.25) !important;
+.site-navbar ::deep .nav-highlight-pos.active {
+    background: rgba(226, 157, 98, 0.28) !important;
+    box-shadow: inset 0 0 0 1px rgba(240, 188, 141, 0.48);
     color: #ffffff !important;
 }
 
-.nav-highlight-admin {
-    color: #f59e0b !important;
+.site-navbar ::deep .nav-highlight-admin {
+    color: #fbbf24 !important;
 }
 
-.nav-highlight-admin:hover {
-    background: rgba(245, 158, 11, 0.15) !important;
+.site-navbar ::deep .nav-highlight-admin:hover {
+    color: #fffbeb !important;
+    background: rgba(245, 158, 11, 0.16) !important;
 }
 
-.nav-highlight-admin.active {
-    background: rgba(245, 158, 11, 0.25) !important;
+.site-navbar ::deep .nav-highlight-admin.active {
+    background: rgba(245, 158, 11, 0.26) !important;
+    box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.48);
     color: #ffffff !important;
 }
 
-.cart-nav-btn {
+.site-navbar ::deep .nav-actions {
+    flex-shrink: 0;
+}
+
+.site-navbar ::deep .cart-nav-btn {
     border-radius: 9999px;
-    padding: 0.4rem 1rem;
+    padding: 0.42rem 0.92rem;
     font-weight: 600;
-    border-color: rgba(212, 154, 106, 0.4) !important;
-    color: #f5ebe0 !important;
+    font-size: 0.85rem;
+    border: 1px solid rgba(212, 154, 106, 0.36);
+    background: rgba(212, 154, 106, 0.08);
+    color: #f5ebe0;
+    white-space: nowrap;
 }
 
-.cart-nav-btn:hover {
-    background: rgba(212, 154, 106, 0.2) !important;
-    border-color: #e29d62 !important;
-    color: #ffffff !important;
+.site-navbar ::deep .cart-nav-btn:hover,
+.site-navbar ::deep .cart-nav-btn:focus {
+    background: rgba(212, 154, 106, 0.22);
+    border-color: #e29d62;
+    color: #ffffff;
 }
 
-.cart-pill {
-    font-size: 0.75rem;
-    padding: 0.25em 0.6em;
-    background: #c97a3e !important;
+.site-navbar ::deep .cart-mobile-btn {
+    border-radius: 9px;
+    border: 1px solid rgba(212, 154, 106, 0.35);
+    background: rgba(212, 154, 106, 0.08);
+    color: #f5ebe0;
 }
 
-.user-avatar-small {
-    width: 28px;
-    height: 28px;
+.site-navbar ::deep .cart-mobile-btn:hover {
+    background: rgba(212, 154, 106, 0.2);
+    color: #ffffff;
+}
+
+.site-navbar ::deep .cart-pill {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.24em 0.55em;
+    background: #c97a3e;
+    color: #ffffff;
+    line-height: 1;
+}
+
+.site-navbar ::deep .user-profile-chip {
+    background: rgba(255, 248, 240, 0.07);
+    border: 1px solid rgba(212, 154, 106, 0.22);
+    border-radius: 11px;
+    padding: 0.32rem 0.42rem 0.32rem 0.46rem;
+}
+
+.site-navbar ::deep .user-avatar-small {
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     background: linear-gradient(135deg, #78350f 0%, #c97a3e 100%);
     color: #ffffff;
     font-weight: 700;
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.user-role-badge {
-    font-size: 0.65rem;
+.site-navbar ::deep .user-name-label {
+    font-size: 0.78rem;
     font-weight: 600;
-    color: #d7ccc8;
-    line-height: 1;
+    color: #f8f2ec;
+    line-height: 1.2;
+    max-width: 140px;
+}
+
+.site-navbar ::deep .user-role-badge {
+    font-size: 0.64rem;
+    font-weight: 600;
+    color: #e2b992;
+    line-height: 1.15;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.site-navbar ::deep .signout-btn {
+    padding: 0.3rem 0.5rem;
+    border-radius: 8px;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    color: #fca5a5;
+    background: transparent;
+}
+
+.site-navbar ::deep .signout-btn:hover {
+    background: rgba(220, 38, 38, 0.25);
+    border-color: rgba(248, 113, 113, 0.6);
+    color: #ffffff;
+}
+
+.site-navbar ::deep .nav-signin-btn {
+    border: 1px solid rgba(212, 154, 106, 0.42);
+    color: #f5ebe0;
+    background: transparent;
+    padding: 0.42rem 0.9rem;
+    font-size: 0.85rem;
+}
+
+.site-navbar ::deep .nav-signin-btn:hover {
+    background: rgba(255, 248, 240, 0.1);
+    border-color: #e29d62;
+    color: #ffffff;
+}
+
+.site-navbar ::deep .auth-btn {
+    padding: 0.42rem 0.9rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
 }
 
 .navbar-toggler {
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(212, 154, 106, 0.28) !important;
     transition: all 0.2s ease;
 }
 
-.navbar-toggler:hover, .navbar-toggler:focus {
-    background: rgba(255, 255, 255, 0.12);
+.navbar-toggler:hover,
+.navbar-toggler:focus {
+    background: rgba(212, 154, 106, 0.16);
     box-shadow: none !important;
 }
 
-@media (max-width: 991.98px) {
-    #navbarContent.show {
-        background: rgba(15, 23, 42, 0.98);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 12px;
-        padding: 1rem;
-        margin-top: 0.75rem !important;
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+/* Desktop fine-tuning at lg (992px–1199px) so all Admin items fit cleanly on one row */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .site-navbar ::deep .custom-nav-link {
+        font-size: 0.81rem;
+        padding: 0.42rem 0.54rem;
+        gap: 0.3rem;
     }
 
-    .custom-nav-link {
-        padding: 0.7rem 1rem;
-        font-size: 1rem;
+    .site-navbar ::deep .custom-nav-link i {
+        font-size: 0.84rem;
+    }
+
+    .site-navbar ::deep .nav-divider {
+        margin: 0 0.2rem;
+    }
+
+    .site-navbar ::deep .cart-nav-btn {
+        padding: 0.38rem 0.72rem;
+        font-size: 0.8rem;
+    }
+
+    .site-navbar ::deep .user-name-label {
+        max-width: 96px;
+    }
+}
+
+/* Mobile dropdown menu */
+@media (max-width: 991.98px) {
+    .site-navbar {
+        padding-top: 0.35rem !important;
+        padding-bottom: 0.35rem !important;
+    }
+
+    .nav-inner {
+        min-height: 58px;
+    }
+
+    #navbarContent.show,
+    #navbarContent.collapsing {
+        background: #23160f;
+        border: 1px solid rgba(212, 154, 106, 0.22);
+        border-radius: 14px;
+        padding: 0.85rem;
+        margin-top: 0.65rem;
+        margin-bottom: 0.5rem;
+        box-shadow: 0 14px 28px -6px rgba(12, 7, 4, 0.55);
+    }
+
+    .site-navbar ::deep .custom-nav-link {
+        width: 100%;
+        padding: 0.68rem 0.9rem;
+        font-size: 0.96rem;
+    }
+
+    .site-navbar ::deep .nav-actions {
+        margin-top: 0.65rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(212, 154, 106, 0.18);
+    }
+
+    .site-navbar ::deep .auth-actions {
+        width: 100%;
+    }
+
+    .site-navbar ::deep .auth-btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .site-navbar ::deep .user-name-label {
+        max-width: 200px;
     }
 }

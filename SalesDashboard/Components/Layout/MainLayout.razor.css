@@ -3,19 +3,43 @@
     min-height: 100vh;
 }
 
-.demo-role-bar {
-    font-size: 0.775rem;
-    background-color: #140c08 !important;
-}
-
 .footer-modern {
     background: #1c120c;
-    border-top: 1px solid rgba(212, 154, 106, 0.15);
+    border-top: 1px solid rgba(212, 154, 106, 0.16);
 }
 
-.hover-white:hover {
-    color: #ffffff !important;
+.footer-muted {
+    color: rgba(235, 222, 209, 0.72);
+}
+
+.footer-link {
+    color: rgba(235, 222, 209, 0.75);
     transition: color 0.15s ease;
+}
+
+.footer-link:hover {
+    color: #f5d3b3;
+}
+
+.footer-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.3rem 0.68rem;
+    border-radius: 9999px;
+    background: rgba(212, 154, 106, 0.12);
+    color: #f3e6d8;
+    border: 1px solid rgba(212, 154, 106, 0.24);
+}
+
+.footer-divider {
+    border-color: rgba(212, 154, 106, 0.16);
+    opacity: 1;
+}
+
+.text-success-accent {
+    color: #6ee7b7;
 }
 
 #blazor-error-ui {

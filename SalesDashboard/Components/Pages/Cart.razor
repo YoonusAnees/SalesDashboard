@@ -147,7 +147,7 @@ else
 
         <!-- Order Summary & Checkout Card -->
         <div class="col-lg-4">
-            <div class="card border-0 shadow-sm p-4 sticky-top gsap-card" style="top: 80px;">
+            <div class="card border-0 shadow-sm p-4 sticky-top gsap-card" style="top: 92px;">
                 <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
                     <i class="bi bi-receipt text-primary"></i> Order Summary
                 </h5>
@@ -180,13 +180,9 @@ else
 
                 <!-- Shipping Address Form -->
                 <div class="mb-3">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <label class="form-label fw-semibold small mb-0">Shipping Address *</label>
-                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none small" @onclick="FillSampleAddress">
-                            Use Sample
-                        </button>
-                    </div>
-                    <textarea @bind="shippingAddress"
+                    <label class="form-label fw-semibold small mb-1" for="shippingAddressInput">Shipping Address *</label>
+                    <textarea id="shippingAddressInput"
+                              @bind="shippingAddress"
                               class="form-control"
                               rows="3"
                               placeholder="House / Apt, Street Address, City, Postal Code..."></textarea>
@@ -221,7 +217,7 @@ else
         width: 90px;
         height: 90px;
         border-radius: 50%;
-        background: #f1f5f9;
+        background: #f5efe7;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -280,11 +276,6 @@ else
         await LoadCart();
         await JSRuntime.InvokeVoidAsync("DashboardAnimations.showToast", "Item Removed", "Product was removed from your cart.", "info");
         await JSRuntime.InvokeVoidAsync("DashboardAnimations.pulseElement", "#nav-cart-btn");
-    }
-
-    private void FillSampleAddress()
-    {
-        shippingAddress = "No. 45/A, Lotus Grove, Colombo 07, Western Province, Sri Lanka";
     }
 
     private async Task PlaceOrder()

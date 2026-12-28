@@ -107,7 +107,7 @@
 }
 else
 {
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-4">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4 g-4">
         @foreach (var p in FilteredProducts)
         {
             var isLowStock = p.StockQuantity > 0 && p.StockQuantity <= 5;
@@ -116,18 +116,20 @@ else
             <div class="col">
                 <div class="card h-100 border-0 shadow-sm card-interactive gsap-card product-card d-flex flex-column">
                     <!-- Product Category & Stock Badges -->
-                    <div class="product-thumb-container position-relative p-4 text-center rounded-top-3">
-                        <span class="badge position-absolute top-0 start-0 m-3 @GetCategoryBadgeClass(p.Category)">
-                            @p.Category
-                        </span>
+                    <div class="product-thumb-container p-3 d-flex flex-column rounded-top-3">
+                        <div class="d-flex justify-content-between align-items-center gap-2 w-100">
+                            <span class="badge @GetCategoryBadgeClass(p.Category) text-truncate">
+                                @p.Category
+                            </span>
 
-                        <span class="badge position-absolute top-0 end-0 m-3 @(isOutOfStock ? "bg-danger" : isLowStock ? "badge-glow-warning" : "badge-glow-success")">
-                            <span class="pulse-dot @(isOutOfStock ? "" : isLowStock ? "pulse-amber" : "pulse-green")"></span>
-                            @(isOutOfStock ? "Out of Stock" : isLowStock ? $"Only {p.StockQuantity} Left" : $"{p.StockQuantity} In Stock")
-                        </span>
+                            <span class="badge flex-shrink-0 @(isOutOfStock ? "bg-danger" : isLowStock ? "badge-glow-warning" : "badge-glow-success")">
+                                <span class="pulse-dot @(isOutOfStock ? "" : isLowStock ? "pulse-amber" : "pulse-green")"></span>
+                                @(isOutOfStock ? "Out of Stock" : isLowStock ? $"Only {p.StockQuantity} Left" : $"{p.StockQuantity} In Stock")
+                            </span>
+                        </div>
 
                         <!-- Chic Product Icon Representation -->
-                        <div class="product-icon-display my-3">
+                        <div class="product-icon-display flex-grow-1 d-flex align-items-center justify-content-center py-2">
                             <i class="@GetProductIcon(p.Category) display-4 text-primary opacity-75"></i>
                         </div>
                     </div>
@@ -141,7 +143,7 @@ else
 
                         <div class="d-flex justify-content-between align-items-baseline mb-3">
                             <span class="text-muted small">Price</span>
-                            <span class="fs-5 fw-bold text-primary">LKR @p.UnitPrice.ToString("N2")</span>
+                            <span class="fs-5 fw-bold text-primary text-nowrap">LKR @p.UnitPrice.ToString("N2")</span>
                         </div>
 
                         <!-- Add to Cart Action Area -->
@@ -175,12 +177,9 @@ else
 
 <style>
     .product-thumb-container {
-        background: linear-gradient(180deg, #f1f5f9 0%, #ffffff 100%);
-        border-bottom: 1px solid #f1f5f9;
-        height: 160px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        background: linear-gradient(180deg, #f6efe7 0%, #ffffff 100%);
+        border-bottom: 1px solid #f0e8df;
+        min-height: 168px;
     }
 
     .product-card {

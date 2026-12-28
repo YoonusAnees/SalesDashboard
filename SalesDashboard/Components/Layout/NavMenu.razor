@@ -5,28 +5,28 @@
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Navigation
 
-<header class="sticky-top">
-    <nav class="navbar navbar-expand-lg navbar-dark py-2 shadow-sm" style="background: rgba(28, 18, 12, 0.97) !important; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(212, 154, 106, 0.15);">
-        <div class="container">
+<header class="sticky-top site-header">
+    <nav class="navbar navbar-expand-lg navbar-dark py-0 shadow-sm site-navbar">
+        <div class="container-xxl px-3 px-md-4 px-xl-5 nav-inner">
             <!-- Brand Logo -->
-            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 flex-shrink-0 me-lg-4 py-2" href="">
                 <div class="brand-icon-box shadow-sm">
                     <i class="bi bi-bar-chart-fill text-white"></i>
                 </div>
                 <div class="d-flex flex-column leading-none">
                     <span class="fs-5 tracking-tight text-white brand-text">Sales<span class="text-primary-accent">Dashboard</span></span>
-                    <span class="badge-sub text-white-50">E-Commerce &amp; POS</span>
+                    <span class="badge-sub">E-Commerce &amp; POS</span>
                 </div>
             </a>
 
             <!-- Mobile Action Bar (Cart + Hamburger for Mobile) -->
             <div class="d-flex align-items-center gap-2 d-lg-none">
                 <!-- Mobile Cart Button -->
-                <a href="cart" id="nav-cart-btn-mobile" class="btn btn-sm btn-outline-light position-relative p-2" aria-label="Cart">
+                <a href="cart" id="nav-cart-btn-mobile" class="btn btn-sm cart-mobile-btn position-relative p-2" aria-label="Cart">
                     <i class="bi bi-cart3 fs-6"></i>
                     @if (cartCount > 0)
                     {
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light">
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill cart-pill border border-dark">
                             @cartCount
                         </span>
                     }
@@ -45,17 +45,19 @@
             </div>
 
             <!-- Collapsible Navigation -->
-            <div class="collapse navbar-collapse mt-3 mt-lg-0" id="navbarContent">
+            <div class="collapse navbar-collapse" id="navbarContent">
                 <!-- Main Nav Links -->
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1 align-items-lg-center nav-links-list">
                     <li class="nav-item">
-                        <NavLink class="nav-link custom-nav-link" href="" Match="NavLinkMatch.All" @onclick="CloseNavMenu">
-                            <i class="bi bi-house-door me-1"></i> Home
+                        <NavLink class="nav-link custom-nav-link" href="" Match="NavLinkMatch.All">
+                            <i class="bi bi-house-door"></i>
+                            <span>Home</span>
                         </NavLink>
                     </li>
                     <li class="nav-item">
-                        <NavLink class="nav-link custom-nav-link" href="shop" @onclick="CloseNavMenu">
-                            <i class="bi bi-shop me-1"></i> Shop
+                        <NavLink class="nav-link custom-nav-link" href="shop">
+                            <i class="bi bi-shop"></i>
+                            <span>Shop</span>
                         </NavLink>
                     </li>
 
@@ -63,19 +65,22 @@
                     <AuthorizeView Roles="Customer">
                         <Authorized>
                             <li class="nav-item">
-                                <NavLink class="nav-link custom-nav-link" href="my-orders" @onclick="CloseNavMenu">
-                                    <i class="bi bi-bag-check me-1"></i> My Orders
+                                <NavLink class="nav-link custom-nav-link" href="my-orders">
+                                    <i class="bi bi-bag-check"></i>
+                                    <span>My Orders</span>
                                 </NavLink>
                             </li>
                         </Authorized>
                     </AuthorizeView>
 
-                    <!-- Cashier / POS Portal -->
+                    <!-- Operations Divider (visible for Admin/Cashier on desktop) -->
                     <AuthorizeView Roles="Admin,Cashier">
                         <Authorized>
+                            <li class="nav-divider d-none d-lg-block" aria-hidden="true"></li>
                             <li class="nav-item">
-                                <NavLink class="nav-link custom-nav-link nav-highlight-pos" href="pos" @onclick="CloseNavMenu">
-                                    <i class="bi bi-calculator me-1"></i> POS Terminal
+                                <NavLink class="nav-link custom-nav-link nav-highlight-pos" href="pos">
+                                    <i class="bi bi-calculator"></i>
+                                    <span>POS</span>
                                 </NavLink>
                             </li>
                         </Authorized>
@@ -85,23 +90,27 @@
                     <AuthorizeView Roles="Admin">
                         <Authorized>
                             <li class="nav-item">
-                                <NavLink class="nav-link custom-nav-link nav-highlight-admin" href="sales" @onclick="CloseNavMenu">
-                                    <i class="bi bi-graph-up-arrow me-1"></i> Sales Dashboard
+                                <NavLink class="nav-link custom-nav-link nav-highlight-admin" href="sales">
+                                    <i class="bi bi-graph-up-arrow"></i>
+                                    <span>Analytics</span>
                                 </NavLink>
                             </li>
                             <li class="nav-item">
-                                <NavLink class="nav-link custom-nav-link" href="products" @onclick="CloseNavMenu">
-                                    <i class="bi bi-box-seam me-1"></i> Products
+                                <NavLink class="nav-link custom-nav-link" href="products">
+                                    <i class="bi bi-box-seam"></i>
+                                    <span>Products</span>
                                 </NavLink>
                             </li>
                             <li class="nav-item">
-                                <NavLink class="nav-link custom-nav-link" href="customers" @onclick="CloseNavMenu">
-                                    <i class="bi bi-people me-1"></i> Customers
+                                <NavLink class="nav-link custom-nav-link" href="customers">
+                                    <i class="bi bi-people"></i>
+                                    <span>Customers</span>
                                 </NavLink>
                             </li>
                             <li class="nav-item">
-                                <NavLink class="nav-link custom-nav-link" href="admin/orders" @onclick="CloseNavMenu">
-                                    <i class="bi bi-receipt me-1"></i> Manage Orders
+                                <NavLink class="nav-link custom-nav-link" href="admin/orders">
+                                    <i class="bi bi-receipt"></i>
+                                    <span>Orders</span>
                                 </NavLink>
                             </li>
                         </Authorized>
@@ -109,14 +118,14 @@
                 </ul>
 
                 <!-- Right Actions: Cart & Auth -->
-                <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 pt-2 pt-lg-0 border-top border-lg-0 border-secondary-subtle">
+                <div class="nav-actions d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2">
                     <!-- Desktop Cart Button -->
-                    <a href="cart" id="nav-cart-btn" class="btn btn-outline-light position-relative d-none d-lg-inline-flex align-items-center gap-2 cart-nav-btn" @onclick="CloseNavMenu">
+                    <a href="cart" id="nav-cart-btn" class="btn btn-sm position-relative d-none d-lg-inline-flex align-items-center gap-2 cart-nav-btn flex-shrink-0">
                         <i class="bi bi-cart3"></i>
                         <span>Cart</span>
                         @if (cartCount > 0)
                         {
-                            <span class="badge rounded-pill bg-danger cart-pill">
+                            <span class="badge rounded-pill cart-pill">
                                 @cartCount
                             </span>
                         }
@@ -125,13 +134,13 @@
                     <!-- User Auth Info -->
                     <AuthorizeView>
                         <Authorized>
-                            <div class="d-flex align-items-center justify-content-between justify-content-lg-start gap-2 bg-dark-subtle p-2 rounded-3 border border-secondary-subtle">
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="user-avatar-small">
-                                        @(string.IsNullOrEmpty(context.User.Identity?.Name) ? "U" : context.User.Identity.Name.Substring(0, 1).ToUpper())
+                            <div class="user-profile-chip d-flex align-items-center justify-content-between justify-content-lg-start gap-2 flex-shrink-0">
+                                <div class="d-flex align-items-center gap-2 min-w-0">
+                                    <div class="user-avatar-small flex-shrink-0">
+                                        @GetUserInitial(context.User.Identity?.Name)
                                     </div>
-                                    <div class="d-flex flex-column">
-                                        <span class="text-light small fw-semibold text-truncate" style="max-width: 130px;">
+                                    <div class="d-flex flex-column min-w-0">
+                                        <span class="user-name-label text-truncate" title="@context.User.Identity?.Name">
                                             @context.User.Identity?.Name
                                         </span>
                                         <span class="user-role-badge">
@@ -139,21 +148,23 @@
                                         </span>
                                     </div>
                                 </div>
-                                <form action="/account/logout" method="post" class="m-0">
+                                <form action="/account/logout" method="post" class="m-0 flex-shrink-0">
                                     <AntiforgeryToken />
-                                    <button type="submit" class="btn btn-outline-danger btn-sm px-2 py-1" title="Sign Out">
+                                    <button type="submit" class="btn btn-sm signout-btn" title="Sign Out" aria-label="Sign Out">
                                         <i class="bi bi-box-arrow-right"></i>
                                     </button>
                                 </form>
                             </div>
                         </Authorized>
                         <NotAuthorized>
-                            <div class="d-flex align-items-center gap-2">
-                                <a href="login" class="btn btn-outline-light btn-sm w-100 w-lg-auto" @onclick="CloseNavMenu">
-                                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                            <div class="auth-actions d-flex align-items-center gap-2 flex-shrink-0">
+                                <a href="login" class="btn btn-sm nav-signin-btn auth-btn text-nowrap">
+                                    <i class="bi bi-box-arrow-in-right"></i>
+                                    <span>Sign In</span>
                                 </a>
-                                <a href="register" class="btn btn-primary btn-sm w-100 w-lg-auto" @onclick="CloseNavMenu">
-                                    <i class="bi bi-person-plus me-1"></i> Register
+                                <a href="register" class="btn btn-primary btn-sm auth-btn text-nowrap">
+                                    <i class="bi bi-person-plus"></i>
+                                    <span>Register</span>
                                 </a>
                             </div>
                         </NotAuthorized>
@@ -165,11 +176,7 @@
 </header>
 
 @code {
-    private bool collapseNavMenu = true;
     private int cartCount = 0;
-
-    private void ToggleNavMenu() => collapseNavMenu = !collapseNavMenu;
-    private void CloseNavMenu() => collapseNavMenu = true;
 
     protected override async Task OnInitializedAsync()
     {
@@ -181,6 +188,9 @@
             cartCount = await CartService.GetCartCountAsync(userId);
         }
     }
+
+    private static string GetUserInitial(string? name) =>
+        string.IsNullOrWhiteSpace(name) ? "U" : name.Substring(0, 1).ToUpperInvariant();
 
     private static string GetUserRole(ClaimsPrincipal user)
     {

@@ -12,8 +12,34 @@
     --bs-primary-bg-subtle: #fdf8f4;
     --bs-primary-border-subtle: #eedfd3;
     --bs-primary-text-emphasis: #592708;
+
+    --bs-success: #2d6a4f;
+    --bs-success-rgb: 45, 106, 79;
+    --bs-success-bg-subtle: #eef7f2;
+    --bs-success-border-subtle: #cce5d7;
+    --bs-success-text-emphasis: #1b4332;
+
+    --bs-info: #965d34;
+    --bs-info-rgb: 150, 93, 52;
+    --bs-info-bg-subtle: #fbf3eb;
+    --bs-info-border-subtle: #ecd5be;
+    --bs-info-text-emphasis: #6e3f1f;
+
+    --bs-warning: #b45309;
+    --bs-warning-rgb: 180, 83, 9;
+    --bs-warning-bg-subtle: #fef6e7;
+    --bs-warning-border-subtle: #f5d8a8;
+    --bs-warning-text-emphasis: #7c3504;
+
+    --bs-danger: #b91c1c;
+    --bs-danger-rgb: 185, 28, 28;
+    --bs-danger-bg-subtle: #fef2f2;
+    --bs-danger-border-subtle: #f6c7c7;
+    --bs-danger-text-emphasis: #881414;
+
     --bs-body-bg: #faf7f2;
     --bs-body-color: #291e18;
+    --bs-border-color: #e6ddd3;
     --bs-link-color: #78350f;
     --bs-link-hover-color: #592708;
 
@@ -27,17 +53,17 @@
     --secondary-light: #f5f0eb;     /* Soft Linen */
 
     --success: #2d6a4f;             /* Botanical Forest Green */
-    --success-light: #f0f7f3;
+    --success-light: #eef7f2;
     --success-glow: rgba(45, 106, 79, 0.25);
 
     --warning: #b45309;             /* Warm Amber Toffee */
-    --warning-light: #fef7ed;
+    --warning-light: #fef6e7;
 
     --danger: #b91c1c;              /* Deep Terracotta / Crimson */
     --danger-light: #fef2f2;
 
     --info: #965d34;                /* Warm Caramel / Mocha */
-    --info-light: #fbf5ef;
+    --info-light: #fbf3eb;
 
     --dark: #1c120c;                /* Dark Roast Espresso */
     --dark-surface: #2c1810;        /* Roasted Coffee Bean */
@@ -71,6 +97,35 @@ html, body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+    overflow-x: clip;
+}
+
+/* Global Brand Mark & Utilities */
+.brand-icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #78350f 0%, #c97a3e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.text-primary-accent {
+    color: #e29d62;
+}
+
+.letter-spacing-1 {
+    letter-spacing: 0.06em;
+}
+
+.kpi-value {
+    font-size: clamp(1.2rem, 1.45vw, 1.55rem);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 /* Typography Overrides */
@@ -101,18 +156,18 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Glassmorphism Accents */
 .glass-panel {
-    background: rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.78);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.45);
     border-radius: var(--radius-md);
 }
 
 .glass-panel-dark {
-    background: rgba(15, 23, 42, 0.8);
+    background: rgba(28, 18, 12, 0.62);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(212, 154, 106, 0.22);
     color: #ffffff;
     border-radius: var(--radius-md);
 }
@@ -147,7 +202,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-primary:disabled {
-    background: #94a3b8;
+    background: #b8aba0;
     box-shadow: none;
 }
 
@@ -161,10 +216,21 @@ h1, h2, h3, h4, h5, h6 {
     color: #ffffff;
 }
 
+.btn-outline-secondary {
+    border-color: #d6cbc0;
+    color: #5c4e43;
+}
+
+.btn-outline-secondary:hover {
+    background: #efe7de;
+    border-color: #b8a89a;
+    color: #2c1810;
+}
+
 /* Form Controls */
 .form-control, .form-select {
     border-radius: var(--radius-sm);
-    border: 1.5px solid #e2e8f0;
+    border: 1.5px solid #e5ddd5;
     padding: 0.6rem 0.9rem;
     font-size: 0.95rem;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -185,26 +251,26 @@ h1, h2, h3, h4, h5, h6 {
 
 .badge-glow-success {
     background: var(--success-light);
-    color: #065f46;
-    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #1b4332;
+    border: 1px solid rgba(45, 106, 79, 0.28);
 }
 
 .badge-glow-warning {
     background: var(--warning-light);
     color: #92400e;
-    border: 1px solid rgba(245, 158, 11, 0.3);
+    border: 1px solid rgba(180, 83, 9, 0.28);
 }
 
 .badge-glow-danger {
     background: var(--danger-light);
     color: #991b1b;
-    border: 1px solid rgba(239, 68, 68, 0.3);
+    border: 1px solid rgba(185, 28, 28, 0.28);
 }
 
 .badge-glow-info {
     background: var(--info-light);
-    color: #075985;
-    border: 1px solid rgba(14, 165, 233, 0.3);
+    color: #6e3f1f;
+    border: 1px solid rgba(150, 93, 52, 0.28);
 }
 
 /* Pulse Animation for Live Status */
@@ -258,7 +324,7 @@ h1, h2, h3, h4, h5, h6 {
     padding: 1.5rem;
     border-radius: var(--radius-md);
     background: #ffffff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e6ddd3;
     transition: all 0.3s ease;
 }
 
