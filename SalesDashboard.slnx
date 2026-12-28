@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="SalesDashboard.Tests/SalesDashboard.Tests.csproj" Id="cf33bf59-17cc-4c7b-980a-e6bc207ade2a" />
   <Project Path="SalesDashboard/SalesDashboard.csproj" />
 </Solution>
