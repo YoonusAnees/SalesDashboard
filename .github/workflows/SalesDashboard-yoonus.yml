@@ -3,6 +3,7 @@ name: Build and deploy .NET Core application to Web App SalesDashboard-yoonus
 on:
   push:
     branches:
+      - main
       - master
   workflow_dispatch:
 
@@ -16,6 +17,7 @@ env:
   CONFIGURATION: Release
   DOTNET_CORE_VERSION: 10.0.x
   WORKING_DIRECTORY: SalesDashboard
+  TEST_DIRECTORY: SalesDashboard.Tests
 
 jobs:
   build:
@@ -37,7 +39,7 @@ jobs:
         run: dotnet build "${{ env.WORKING_DIRECTORY }}" --configuration ${{ env.CONFIGURATION }} -r win-x86 --no-restore
 
       - name: Test
-        run: dotnet test "${{ env.WORKING_DIRECTORY }}" --no-build
+        run: dotnet test "${{ env.TEST_DIRECTORY }}" --configuration ${{ env.CONFIGURATION }}
 
       - name: Publish
         run: dotnet publish "${{ env.WORKING_DIRECTORY }}" --configuration ${{ env.CONFIGURATION }} -r win-x86 --self-contained true --no-build --output "${{ env.AZURE_WEBAPP_PACKAGE_PATH }}"
