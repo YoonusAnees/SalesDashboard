@@ -10,5 +10,7 @@
             );
 
         public record SaleResultDto(bool Success, String Error);
+
+
     }
 }

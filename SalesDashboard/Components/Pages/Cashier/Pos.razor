@@ -1,0 +1,196 @@
+﻿@page "/pos"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Admin,Cashier")]
+@using Microsoft.AspNetCore.Authorization
+@using SalesDashboard.Models
+@using SalesDashboard.Services.Interfaces
+@using static SalesDashboard.DTO.PosDtos
+@inject ISalesService SalesService
+@inject ICustomerService CustomerServices
+@inject IProductService ProductServices
+
+<PageTitle>POS Terminal</PageTitle>
+
+<h2>POS Terminal</h2>
+
+<!-- KPI Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card p-3 bg-light">
+            <h6>Completed Revenue</h6>
+            <h4>LKR @dashboardSummary.TotalCompletedRevenue.ToString("N2")</h4>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 bg-light">
+            <h6>Total POS Sales</h6>
+            <h4>@dashboardSummary.TotalSalesCount</h4>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 bg-light">
+            <h6>Pending Sales</h6>
+            <h4>@dashboardSummary.PendingSalesCount</h4>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 bg-light">
+            <h6>Registered Customers</h6>
+            <h4>@dashboardSummary.RegisteredCustomerCount</h4>
+        </div>
+    </div>
+</div>
+
+<!-- Record New Sale -->
+<div class="card p-3 mb-4">
+    <h5>Record New Sale</h5>
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="alert alert-success">@successMessage</div>
+    }
+
+    <EditForm Model="newSale" OnValidSubmit="HandleRecordSale">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" />
+
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Customer</label>
+                <InputSelect @bind-Value="newSale.CustomerId" class="form-select">
+                    <option value="0">-- Select Customer --</option>
+                    @foreach (var c in customers)
+                    {
+                        <option value="@c.Id">@c.FullName</option>
+                    }
+                </InputSelect>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Product</label>
+                <InputSelect @bind-Value="newSale.ProductId" class="form-select">
+                    <option value="0">-- Select Product --</option>
+                    @foreach (var p in products)
+                    {
+                        <option value="@p.Id">@p.Name (LKR @p.UnitPrice.ToString("N2") - @p.StockQuantity left)</option>
+                    }
+                </InputSelect>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Qty</label>
+                <InputNumber @bind-Value="newSale.Quantity" class="form-control" />
+            </div>
+            <div class="col-md-2 form-check mb-2">
+                <InputCheckbox @bind-Value="newSale.IsCompleted" class="form-check-input" id="completedCheck" />
+                <label class="form-check-label" for="completedCheck">Completed</label>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Record Sale</button>
+            </div>
+        </div>
+    </EditForm>
+</div>
+
+<!-- POS Sales Table -->
+<div class="mt-4">
+    <h4>POS Sales (@allSales.Count)</h4>
+    @if (allSales.Count == 0)
+    {
+        <div class="alert alert-info">No POS sales recorded yet.</div>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in allSales)
+                {
+                    <tr>
+                        <td>@DateTime.SpecifyKind(s.SaleDate, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@s.Customer?.FullName</td>
+                        <td>@s.Product?.Name</td>
+                        <td>@s.Quantity</td>
+                        <td>LKR @s.TotalAmount.ToString("N2")</td>
+                        <td>
+                            <span class="badge @(s.IsCompleted ? "bg-success" : "bg-warning text-dark")">
+                                @(s.IsCompleted ? "Completed" : "Pending")
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteSale(s.Id)">Delete</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@code {
+    private List<Sale> allSales = new();
+    private DashboardSummeryDto dashboardSummary = new(0m, 0, 0, 0);
+    private List<Customer> customers = new();
+    private List<Product> products = new();
+    private Sale newSale = new();
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync() => await LoadData();
+
+    private async Task LoadData()
+    {
+        allSales = await SalesService.GetSalesAsync();
+        dashboardSummary = await SalesService.GetDashboardSummaryAsync();
+        customers = await CustomerServices.GetCustomersAsync();
+        products = await ProductServices.GetProductsAsync();
+    }
+
+    private async Task HandleRecordSale()
+    {
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+
+        if (newSale.CustomerId == 0 || newSale.ProductId == 0)
+        {
+            errorMessage = "Please select both a customer and a product.";
+            return;
+        }
+
+        if (newSale.Quantity <= 0)
+        {
+            errorMessage = "Quantity must be at least 1.";
+            return;
+        }
+
+        var result = await SalesService.RecordSaleAsync(newSale);
+        if (!result.Success)
+        {
+            errorMessage = result.Error;
+            return;
+        }
+
+        successMessage = "Sale recorded successfully!";
+        newSale = new();
+        await LoadData();
+    }
+
+    private async Task DeleteSale(int id)
+    {
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+        await SalesService.DeleteSaleAsync(id);
+        await LoadData();
+    }
+}

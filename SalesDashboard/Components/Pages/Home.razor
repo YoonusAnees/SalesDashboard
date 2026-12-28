@@ -1,7 +1,37 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Home - SalesDashboard Store</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="p-5 mb-4 bg-dark text-white rounded-4 shadow-sm">
+    <div class="container-fluid py-4">
+        <h1 class="display-5 fw-bold">Shop Quality Tech &amp; Essentials</h1>
+        <p class="col-md-8 fs-5 text-light opacity-75">
+            Browse our live inventory, add items to your cart, and check out securely with real-time stock tracking.
+        </p>
+        <div class="d-flex gap-2 mt-4">
+            <a href="shop" class="btn btn-primary btn-lg px-4">Browse Store</a>
+            <a href="register" class="btn btn-outline-light btn-lg px-4">Create Account</a>
+        </div>
+    </div>
+</div>
 
-Welcome to your new app.
+<div class="row g-4 text-center">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <h5 class="fw-bold">Real-Time Stock</h5>
+            <p class="text-muted mb-0">Live inventory backed by SQL Server with concurrency protection.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <h5 class="fw-bold">Secure Accounts</h5>
+            <p class="text-muted mb-0">Role-based access powered by ASP.NET Core Identity.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <h5 class="fw-bold">Fast Checkout</h5>
+            <p class="text-muted mb-0">ACID transactions ensure every order is accurate and reliable.</p>
+        </div>
+    </div>
+</div>

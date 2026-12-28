@@ -1,0 +1,139 @@
+﻿@page "/admin/orders"
+@attribute [Authorize(Roles = "Admin")]
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using SalesDashboard.Models
+@using SalesDashboard.Services.Interfaces
+@inject IOrderService OrderService
+
+<PageTitle>Manage Orders - Admin</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0 fw-bold">Manage Customer Orders</h2>
+    <span class="badge bg-dark fs-6">@orders.Count Total Orders</span>
+</div>
+
+@if (!string.IsNullOrEmpty(statusMessage))
+{
+    <div class="alert @(isError ? "alert-danger" : "alert-success") alert-dismissible fade show">
+        @statusMessage
+        <button type="button" class="btn-close" @onclick="() => statusMessage = string.Empty"></button>
+    </div>
+}
+
+<!-- Filter by Status -->
+<div class="mb-3 d-flex gap-2 flex-wrap">
+    @foreach (var filter in statusFilters)
+    {
+        <button class="btn btn-sm @(selectedFilter == filter ? "btn-primary" : "btn-outline-secondary")"
+                @onclick="() => selectedFilter = filter">
+            @filter
+        </button>
+    }
+</div>
+
+@if (!FilteredOrders.Any())
+{
+    <div class="card border-0 shadow-sm p-5 text-center text-muted">
+        No orders found for the selected filter.
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Order #</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th style="width: 190px;">Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in FilteredOrders)
+                    {
+                        <tr>
+                            <td class="fw-bold">#@order.Id</td>
+                            <td class="small text-muted">
+                                @order.OrderDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@order.User?.FullName</div>
+                                <div class="small text-muted">@order.User?.Email</div>
+                            </td>
+                            <td>
+                                <ul class="list-unstyled small mb-0">
+                                    @foreach (var item in order.Items)
+                                    {
+                                        <li>@item.Product?.Name &times; @item.Quantity</li>
+                                    }
+                                </ul>
+                            </td>
+                            <td class="fw-semibold text-primary">LKR @order.TotalAmount.ToString("N2")</td>
+                            <td>
+                                <span class="badge @GetStatusBadge(order.Status)">@order.Status</span>
+                            </td>
+                            <td>
+                                <select class="form-select form-select-sm"
+                                        value="@order.Status"
+                                        @onchange="(e) => ChangeStatus(order.Id, e.Value?.ToString())">
+                                    <option value="Pending">Pending</option>
+                                    <option value="Paid">Paid</option>
+                                    <option value="Shipped">Shipped</option>
+                                    <option value="Delivered">Delivered</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    private List<Order> orders = new();
+    private string selectedFilter = "All";
+    private string statusMessage = string.Empty;
+    private bool isError;
+
+    private readonly string[] statusFilters = ["All", "Pending", "Paid", "Shipped", "Delivered", "Cancelled"];
+
+    private IEnumerable<Order> FilteredOrders =>
+        selectedFilter == "All"
+            ? orders
+            : orders.Where(o => o.Status == selectedFilter);
+
+    protected override async Task OnInitializedAsync() => await LoadOrders();
+
+    private async Task LoadOrders() =>
+        orders = await OrderService.GetAllOrdersAsync();
+
+    private async Task ChangeStatus(int orderId, string? newStatus)
+    {
+        if (string.IsNullOrWhiteSpace(newStatus)) return;
+
+        var result = await OrderService.UpdateOrderStatusAsync(orderId, newStatus);
+        isError = !result.Success;
+        statusMessage = result.Success
+            ? $"Order #{orderId} updated to {newStatus}."
+            : result.Error;
+
+        await LoadOrders();
+    }
+
+    private static string GetStatusBadge(string status) => status switch
+    {
+        "Paid" => "bg-info text-dark",
+        "Shipped" => "bg-primary",
+        "Delivered" => "bg-success",
+        "Cancelled" => "bg-danger",
+        _ => "bg-warning text-dark"
+    };
+}
