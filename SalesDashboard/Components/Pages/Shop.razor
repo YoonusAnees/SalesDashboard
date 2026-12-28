@@ -1,0 +1,95 @@
+﻿@page "/shop"
+@rendermode InteractiveServer
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+@using SalesDashboard.Models
+@using SalesDashboard.Services.Interfaces
+@inject IProductService ProductService
+@inject ICartService CartService
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+
+<PageTitle>Shop</PageTitle>
+
+<h2>Storefront</h2>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert @(isError ? "alert-danger" : "alert-success")">@message</div>
+}
+
+<div class="row mb-4 g-2">
+    <div class="col-md-6">
+        <input @bind="searchTerm" @bind:event="oninput" class="form-control" placeholder="Search products..." />
+    </div>
+    <div class="col-md-4">
+        <select @bind="selectedCategory" class="form-select">
+            <option value="">All Categories</option>
+            @foreach (var cat in Categories)
+            {
+                <option value="@cat">@cat</option>
+            }
+        </select>
+    </div>
+</div>
+
+<div class="row g-3">
+    @foreach (var p in FilteredProducts)
+    {
+        <div class="col-md-4">
+            <div class="card h-100 p-3 shadow-sm">
+                <h5>@p.Name</h5>
+                <p class="text-muted mb-1">@p.Category</p>
+                <h6 class="text-primary">LKR @p.UnitPrice.ToString("N2")</h6>
+                <p class="small">
+                    @(p.StockQuantity > 0 ? $"{p.StockQuantity} in stock" : "Out of stock")
+                </p>
+                <button class="btn btn-primary mt-auto"
+                        disabled="@(p.StockQuantity <= 0)"
+                        @onclick="() => AddToCart(p.Id)">
+                    Add to Cart
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Product> products = new();
+    private string searchTerm = string.Empty;
+    private string selectedCategory = string.Empty;
+    private string message = string.Empty;
+    private bool isError;
+
+    private IEnumerable<string> Categories =>
+        products.Select(p => p.Category)
+                .Where(c => !string.IsNullOrWhiteSpace(c))
+                .Distinct()
+                .OrderBy(c => c);
+
+    private IEnumerable<Product> FilteredProducts => products
+        .Where(p => string.IsNullOrWhiteSpace(searchTerm) ||
+                    p.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+        .Where(p => string.IsNullOrWhiteSpace(selectedCategory) ||
+                    p.Category == selectedCategory);
+
+    protected override async Task OnInitializedAsync() =>
+        products = await ProductService.GetProductsAsync();
+
+    private async Task AddToCart(int productId)
+    {
+        message = string.Empty;
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        var result = await CartService.AddToCartAsync(userId, productId);
+        isError = !result.Success;
+        message = result.Success ? "Added to cart!" : result.Error;
+    }
+}
