@@ -1,117 +1,162 @@
-﻿@using System.Security.Claims
+@using System.Security.Claims
 @using Microsoft.AspNetCore.Components.Authorization
 @using SalesDashboard.Services.Interfaces
 @inject ICartService CartService
 @inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
-    <div class="container">
-        <!-- Brand -->
-        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="">
-            <span class="brand-badge bg-primary text-white rounded-2 px-2 py-1">SD</span>
-            <span>SalesDashboard</span>
-        </a>
+<header class="sticky-top">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark py-2 shadow-sm" style="background: rgba(15, 23, 42, 0.95) !important; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+        <div class="container">
+            <!-- Brand Logo -->
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="">
+                <div class="brand-icon-box shadow-sm">
+                    <i class="bi bi-bar-chart-fill text-white"></i>
+                </div>
+                <div class="d-flex flex-column leading-none">
+                    <span class="fs-5 tracking-tight text-white brand-text">Sales<span class="text-primary-accent">Dashboard</span></span>
+                    <span class="badge-sub text-white-50">E-Commerce &amp; POS</span>
+                </div>
+            </a>
 
-        <!-- Mobile Hamburger Button -->
-        <button class="navbar-toggler" type="button" @onclick="ToggleNavMenu" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <!-- Collapsible Nav Links -->
-        <div class="collapse navbar-collapse @(collapseNavMenu ? "" : "show")">
-            <!-- Left Navigation -->
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item">
-                    <NavLink class="nav-link" href="" Match="NavLinkMatch.All" @onclick="CloseNavMenu">
-                        Home
-                    </NavLink>
-                </li>
-                <li class="nav-item">
-                    <NavLink class="nav-link" href="shop" @onclick="CloseNavMenu">
-                        Shop
-                    </NavLink>
-                </li>
-
-                <!-- Customer Links -->
-                <AuthorizeView Roles="Customer">
-                    <Authorized>
-                        <li class="nav-item">
-                            <NavLink class="nav-link" href="my-orders" @onclick="CloseNavMenu">
-                                My Orders
-                            </NavLink>
-                        </li>
-                    </Authorized>
-                </AuthorizeView>
-
-                <!-- Admin-Only Management Links -->
-                <AuthorizeView Roles="Admin">
-                    <Authorized>
-                        <li class="nav-item">
-                            <NavLink class="nav-link text-warning" href="customers" @onclick="CloseNavMenu">
-                                Customers
-                            </NavLink>
-                        </li>
-                        <li class="nav-item">
-                            <NavLink class="nav-link text-warning" href="products" @onclick="CloseNavMenu">
-                                Products
-                            </NavLink>
-                        </li>
-                        <li class="nav-item">
-                            <NavLink class="nav-link text-warning" href="sales" @onclick="CloseNavMenu">
-                                Sales
-                            </NavLink>
-                        </li>
-                        <li class="nav-item">
-                            <NavLink class="nav-link text-warning" href="admin/orders" @onclick="CloseNavMenu">
-                                Orders
-                            </NavLink>
-                        </li>
-                    </Authorized>
-                </AuthorizeView>
-
-                <AuthorizeView Roles="Admin,Cashier">
-                    <Authorized>
-                        <li class="nav-item">
-                            <NavLink class="nav-link text-info" href="pos" @onclick="CloseNavMenu">
-                                POS Terminal
-                            </NavLink>
-                        </li>
-                    </Authorized>
-                </AuthorizeView>
-            </ul>
-
-            <!-- Right Actions: Cart + Auth -->
-            <div class="d-flex align-items-center gap-2">
-                <!-- Cart Button with Live Badge -->
-                <a href="cart" class="btn btn-outline-light position-relative me-1" @onclick="CloseNavMenu">
-                    <span>Cart</span>
+            <!-- Mobile Action Bar (Cart + Hamburger for Mobile) -->
+            <div class="d-flex align-items-center gap-2 d-lg-none">
+                <!-- Mobile Cart Button -->
+                <a href="cart" id="nav-cart-btn-mobile" class="btn btn-sm btn-outline-light position-relative p-2" aria-label="Cart">
+                    <i class="bi bi-cart3 fs-6"></i>
                     @if (cartCount > 0)
                     {
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light">
                             @cartCount
                         </span>
                     }
                 </a>
 
-                <AuthorizeView>
-                    <Authorized>
-                        <span class="text-light small d-none d-lg-inline me-1">
-                            @context.User.Identity?.Name
-                        </span>
-                        <form action="/account/logout" method="post" class="m-0">
-                            <AntiforgeryToken />
-                            <button type="submit" class="btn btn-danger btn-sm">Logout</button>
-                        </form>
-                    </Authorized>
-                    <NotAuthorized>
-                        <a href="login" class="btn btn-outline-light btn-sm" @onclick="CloseNavMenu">Login</a>
-                        <a href="register" class="btn btn-primary btn-sm" @onclick="CloseNavMenu">Register</a>
-                    </NotAuthorized>
-                </AuthorizeView>
+                <!-- Hamburger Button -->
+                <button class="navbar-toggler border-0 p-2 focus-ring" type="button" @onclick="ToggleNavMenu" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+
+            <!-- Collapsible Navigation -->
+            <div class="collapse navbar-collapse @(collapseNavMenu ? "" : "show") mt-3 mt-lg-0" id="navbarContent">
+                <!-- Main Nav Links -->
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+                    <li class="nav-item">
+                        <NavLink class="nav-link custom-nav-link" href="" Match="NavLinkMatch.All" @onclick="CloseNavMenu">
+                            <i class="bi bi-house-door me-1"></i> Home
+                        </NavLink>
+                    </li>
+                    <li class="nav-item">
+                        <NavLink class="nav-link custom-nav-link" href="shop" @onclick="CloseNavMenu">
+                            <i class="bi bi-shop me-1"></i> Shop
+                        </NavLink>
+                    </li>
+
+                    <!-- Customer Portal -->
+                    <AuthorizeView Roles="Customer">
+                        <Authorized>
+                            <li class="nav-item">
+                                <NavLink class="nav-link custom-nav-link" href="my-orders" @onclick="CloseNavMenu">
+                                    <i class="bi bi-bag-check me-1"></i> My Orders
+                                </NavLink>
+                            </li>
+                        </Authorized>
+                    </AuthorizeView>
+
+                    <!-- Cashier / POS Portal -->
+                    <AuthorizeView Roles="Admin,Cashier">
+                        <Authorized>
+                            <li class="nav-item">
+                                <NavLink class="nav-link custom-nav-link nav-highlight-pos" href="pos" @onclick="CloseNavMenu">
+                                    <i class="bi bi-calculator me-1"></i> POS Terminal
+                                </NavLink>
+                            </li>
+                        </Authorized>
+                    </AuthorizeView>
+
+                    <!-- Admin Portal -->
+                    <AuthorizeView Roles="Admin">
+                        <Authorized>
+                            <li class="nav-item">
+                                <NavLink class="nav-link custom-nav-link nav-highlight-admin" href="sales" @onclick="CloseNavMenu">
+                                    <i class="bi bi-graph-up-arrow me-1"></i> Sales Dashboard
+                                </NavLink>
+                            </li>
+                            <li class="nav-item">
+                                <NavLink class="nav-link custom-nav-link" href="products" @onclick="CloseNavMenu">
+                                    <i class="bi bi-box-seam me-1"></i> Products
+                                </NavLink>
+                            </li>
+                            <li class="nav-item">
+                                <NavLink class="nav-link custom-nav-link" href="customers" @onclick="CloseNavMenu">
+                                    <i class="bi bi-people me-1"></i> Customers
+                                </NavLink>
+                            </li>
+                            <li class="nav-item">
+                                <NavLink class="nav-link custom-nav-link" href="admin/orders" @onclick="CloseNavMenu">
+                                    <i class="bi bi-receipt me-1"></i> Manage Orders
+                                </NavLink>
+                            </li>
+                        </Authorized>
+                    </AuthorizeView>
+                </ul>
+
+                <!-- Right Actions: Cart & Auth -->
+                <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 pt-2 pt-lg-0 border-top border-lg-0 border-secondary-subtle">
+                    <!-- Desktop Cart Button -->
+                    <a href="cart" id="nav-cart-btn" class="btn btn-outline-light position-relative d-none d-lg-inline-flex align-items-center gap-2 cart-nav-btn" @onclick="CloseNavMenu">
+                        <i class="bi bi-cart3"></i>
+                        <span>Cart</span>
+                        @if (cartCount > 0)
+                        {
+                            <span class="badge rounded-pill bg-danger cart-pill">
+                                @cartCount
+                            </span>
+                        }
+                    </a>
+
+                    <!-- User Auth Info -->
+                    <AuthorizeView>
+                        <Authorized>
+                            <div class="d-flex align-items-center justify-content-between justify-content-lg-start gap-2 bg-dark-subtle p-2 rounded-3 border border-secondary-subtle">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="user-avatar-small">
+                                        @(string.IsNullOrEmpty(context.User.Identity?.Name) ? "U" : context.User.Identity.Name.Substring(0, 1).ToUpper())
+                                    </div>
+                                    <div class="d-flex flex-column">
+                                        <span class="text-light small fw-semibold text-truncate" style="max-width: 130px;">
+                                            @context.User.Identity?.Name
+                                        </span>
+                                        <span class="user-role-badge">
+                                            @GetUserRole(context.User)
+                                        </span>
+                                    </div>
+                                </div>
+                                <form action="/account/logout" method="post" class="m-0">
+                                    <AntiforgeryToken />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm px-2 py-1" title="Sign Out">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </Authorized>
+                        <NotAuthorized>
+                            <div class="d-flex align-items-center gap-2">
+                                <a href="login" class="btn btn-outline-light btn-sm w-100 w-lg-auto" @onclick="CloseNavMenu">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                                </a>
+                                <a href="register" class="btn btn-primary btn-sm w-100 w-lg-auto" @onclick="CloseNavMenu">
+                                    <i class="bi bi-person-plus me-1"></i> Register
+                                </a>
+                            </div>
+                        </NotAuthorized>
+                    </AuthorizeView>
+                </div>
             </div>
         </div>
-    </div>
-</nav>
+    </nav>
+</header>
 
 @code {
     private bool collapseNavMenu = true;
@@ -129,5 +174,13 @@
         {
             cartCount = await CartService.GetCartCountAsync(userId);
         }
+    }
+
+    private static string GetUserRole(ClaimsPrincipal user)
+    {
+        if (user.IsInRole("Admin")) return "Administrator";
+        if (user.IsInRole("Cashier")) return "Cashier";
+        if (user.IsInRole("Customer")) return "Customer";
+        return "Member";
     }
 }

@@ -1,85 +1,285 @@
-﻿@page "/sales"
+@page "/sales"
 @rendermode InteractiveServer
 @inject ISalesService SalesService
 @inject IOrderService OrderService
 @inject ICustomerService CustomerServices
 @inject IProductService ProductServices
+@inject IJSRuntime JSRuntime
 @using SalesDashboard.Models
 @using SalesDashboard.Services.Interfaces
 @using static SalesDashboard.DTO.PosDtos
 
-<PageTitle>Sales Dashboard</PageTitle>
+<PageTitle>Executive Sales Dashboard</PageTitle>
 
-<h2>Business Sales Dashboard</h2>
+<!-- Dashboard Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="pulse-dot pulse-green"></span>
+            <span class="text-uppercase fw-bold text-primary small letter-spacing-1">Live Analytics &amp; Reporting</span>
+        </div>
+        <h2 class="fw-bold mb-0">Executive Sales Dashboard</h2>
+        <p class="text-muted small mb-0">Comprehensive revenue tracking, order performance, and omnichannel sales metrics.</p>
+    </div>
 
-<!-- KPI Cards -->
-<div class="row mb-4">
-    <div class="col-md-4">
-        <div class="card p-3 bg-light">
-            <h6>Total Revenue (Completed)</h6>
-            <h3>LKR @dashboardSummary.TotalCompletedRevenue.ToString("N2")</h3>
+    <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-secondary btn-sm" @onclick="LoadData">
+            <i class="bi bi-arrow-clockwise me-1"></i> Refresh Data
+        </button>
+        <a href="pos" class="btn btn-primary btn-sm">
+            <i class="bi bi-calculator me-1"></i> Open POS Terminal
+        </a>
+    </div>
+</div>
+
+<!-- Animated KPI Summary Cards (GSAP animated counters) -->
+<div class="row g-3 mb-4">
+    <!-- Completed Revenue -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card kpi-success gsap-card h-100 shadow-sm">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="kpi-icon-bubble">
+                    <i class="bi bi-currency-dollar"></i>
+                </div>
+                <span class="badge badge-glow-success">
+                    <i class="bi bi-arrow-up-right me-1"></i> Completed
+                </span>
+            </div>
+            <div class="text-muted small mb-1 fw-semibold text-uppercase letter-spacing-1">Total Revenue</div>
+            <h3 class="fw-bold text-dark mb-1 gsap-counter"
+                data-counter-target="@dashboardSummary.TotalCompletedRevenue"
+                data-counter-prefix="LKR "
+                data-counter-decimals="2">
+                LKR @dashboardSummary.TotalCompletedRevenue.ToString("N2")
+            </h3>
+            <span class="small text-muted">From settled POS &amp; online orders</span>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card p-3 bg-light">
-            <h6>Total Sales Count</h6>
-            <h3>@dashboardSummary.TotalSalesCount</h3>
+
+    <!-- Total POS Sales -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card kpi-primary gsap-card h-100 shadow-sm">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="kpi-icon-bubble">
+                    <i class="bi bi-receipt-cutoff"></i>
+                </div>
+                <span class="badge badge-glow-info">In-Store</span>
+            </div>
+            <div class="text-muted small mb-1 fw-semibold text-uppercase letter-spacing-1">POS Transactions</div>
+            <h3 class="fw-bold text-dark mb-1 gsap-counter"
+                data-counter-target="@dashboardSummary.TotalSalesCount">
+                @dashboardSummary.TotalSalesCount
+            </h3>
+            <span class="small text-muted">@dashboardSummary.PendingSalesCount pending settlement</span>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card p-3 bg-light">
-            <h6>Registered Customers</h6>
-            <h3>@dashboardSummary.RegisteredCustomerCount</h3>
+
+    <!-- E-Commerce Orders -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card kpi-info gsap-card h-100 shadow-sm">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="kpi-icon-bubble">
+                    <i class="bi bi-bag-check"></i>
+                </div>
+                <span class="badge badge-glow-info">Storefront</span>
+            </div>
+            <div class="text-muted small mb-1 fw-semibold text-uppercase letter-spacing-1">Online Orders</div>
+            <h3 class="fw-bold text-dark mb-1 gsap-counter"
+                data-counter-target="@eCommerceOrders.Count">
+                @eCommerceOrders.Count
+            </h3>
+            <span class="small text-muted">LKR @eCommerceOrders.Sum(o => o.TotalAmount).ToString("N2") volume</span>
+        </div>
+    </div>
+
+    <!-- Registered Customers -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card kpi-warning gsap-card h-100 shadow-sm">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="kpi-icon-bubble">
+                    <i class="bi bi-people"></i>
+                </div>
+                <span class="badge badge-glow-warning">Directory</span>
+            </div>
+            <div class="text-muted small mb-1 fw-semibold text-uppercase letter-spacing-1">Active Customers</div>
+            <h3 class="fw-bold text-dark mb-1 gsap-counter"
+                data-counter-target="@dashboardSummary.RegisteredCustomerCount">
+                @dashboardSummary.RegisteredCustomerCount
+            </h3>
+            <span class="small text-muted">Across retail &amp; online channels</span>
         </div>
     </div>
 </div>
 
+<!-- Operational Breakdown & Orders Tabs -->
+<div class="card border-0 shadow-sm mb-4 gsap-card overflow-hidden">
+    <div class="card-header bg-white p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <!-- Tab Selectors -->
+        <ul class="nav nav-pills card-header-pills">
+            <li class="nav-item">
+                <button class="nav-link @(activeTab == "orders" ? "active" : "") rounded-pill py-2 px-3 fw-semibold small"
+                        @onclick='() => activeTab = "orders"'>
+                    <i class="bi bi-bag-check me-1"></i> E-Commerce Orders (@eCommerceOrders.Count)
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link @(activeTab == "pos" ? "active" : "") rounded-pill py-2 px-3 fw-semibold small"
+                        @onclick='() => activeTab = "pos"'>
+                    <i class="bi bi-calculator me-1"></i> POS Counter Sales (@allSales.Count)
+                </button>
+            </li>
+        </ul>
 
+        <!-- Search Filter -->
+        <div class="d-flex align-items-center gap-2">
+            <div class="input-group input-group-sm" style="max-width: 250px;">
+                <span class="input-group-text bg-light border-end-0 text-muted">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input @bind="filterText" @bind:event="oninput"
+                       class="form-control border-start-0"
+                       placeholder="Filter records..." />
+            </div>
+        </div>
+    </div>
 
-
-
-<!-- E-Commerce Orders Table -->
-<div class="mt-5">
-    <h4>E-Commerce Orders</h4>
-    @if (eCommerceOrders.Count == 0)
-    {
-        <div class="alert alert-info">No e-commerce orders yet.</div>
-    }
-    else
-    {
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>Order #</th>
-                    <th>Date</th>
-                    <th>Customer</th>
-                    <th>Items</th>
-                    <th>Total</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var order in eCommerceOrders)
-                {
-                    <tr>
-                        <td><strong>#@order.Id</strong></td>
-                        <td>@DateTime.SpecifyKind(order.OrderDate, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
-                        <td>@order.User?.FullName</td>
-                        <td>
-                            @foreach (var item in order.Items)
+    <div class="card-body p-0">
+        @if (activeTab == "orders")
+        {
+            <!-- E-Commerce Orders Table -->
+            @if (FilteredECommerceOrders.Count == 0)
+            {
+                <div class="p-5 text-center text-muted">
+                    <i class="bi bi-inbox fs-1 mb-2 d-block"></i>
+                    No e-commerce orders recorded yet.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table modern-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Order Date</th>
+                                <th>Customer Name</th>
+                                <th>Items Ordered</th>
+                                <th>Total Value</th>
+                                <th>Delivery Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in FilteredECommerceOrders)
                             {
-                                <div class="small">@item.Product?.Name × @item.Quantity</div>
+                                <tr class="gsap-stagger-item">
+                                    <td class="fw-bold">
+                                        <span class="badge bg-light text-dark border">#@order.Id</span>
+                                    </td>
+                                    <td class="text-secondary small text-nowrap">
+                                        @DateTime.SpecifyKind(order.OrderDate, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="user-avatar-circle" style="width: 32px; height: 32px; font-size: 0.75rem;">
+                                                @(string.IsNullOrEmpty(order.User?.FullName) ? "U" : order.User.FullName.Substring(0, 1).ToUpper())
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold text-dark">@order.User?.FullName</div>
+                                                <div class="small text-muted">@order.User?.Email</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="small">
+                                            @foreach (var item in order.Items)
+                                            {
+                                                <div class="text-truncate" style="max-width: 220px;">
+                                                    <span class="badge bg-secondary-subtle text-secondary py-0 px-1 me-1">@item.Quantity&times;</span>
+                                                    @item.Product?.Name
+                                                </div>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td class="fw-bold text-primary text-nowrap">
+                                        LKR @order.TotalAmount.ToString("N2")
+                                    </td>
+                                    <td>
+                                        <span class="badge @GetStatusBadge(order.Status)">
+                                            @order.Status
+                                        </span>
+                                    </td>
+                                </tr>
                             }
-                        </td>
-                        <td>LKR @order.TotalAmount.ToString("N2")</td>
-                        <td>
-                            <span class="badge @GetStatusBadge(order.Status)">@order.Status</span>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+        else
+        {
+            <!-- POS Sales Table -->
+            @if (FilteredPosSales.Count == 0)
+            {
+                <div class="p-5 text-center text-muted">
+                    <i class="bi bi-inbox fs-1 mb-2 d-block"></i>
+                    No POS sales recorded yet.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table modern-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Transaction Date</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Total Amount</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var sale in FilteredPosSales)
+                            {
+                                <tr class="gsap-stagger-item">
+                                    <td class="text-secondary small text-nowrap">
+                                        @DateTime.SpecifyKind(sale.SaleDate, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-dark">@sale.Customer?.FullName</div>
+                                        <div class="small text-muted">@sale.Customer?.PhoneNumber</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">@sale.Product?.Name</div>
+                                        <span class="badge bg-light text-secondary border">@sale.Product?.Category</span>
+                                    </td>
+                                    <td>@sale.Quantity</td>
+                                    <td class="fw-bold text-primary text-nowrap">
+                                        LKR @sale.TotalAmount.ToString("N2")
+                                    </td>
+                                    <td>
+                                        <span class="badge @(sale.IsCompleted ? "badge-glow-success" : "badge-glow-warning")">
+                                            <span class="pulse-dot @(sale.IsCompleted ? "pulse-green" : "pulse-amber")"></span>
+                                            @(sale.IsCompleted ? "Completed" : "Pending")
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-outline-danger border-0 p-2"
+                                                title="Delete record"
+                                                @onclick="() => DeleteSale(sale.Id)">
+                                            <i class="bi bi-trash3-fill"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+    </div>
 </div>
 
 @code {
@@ -88,8 +288,23 @@
     private DashboardSummeryDto dashboardSummary = new(0m, 0, 0, 0);
     private List<Customer> customers = new();
     private List<Product> products = new();
-    private Sale newSale = new();
-    private string errorMessage = string.Empty;
+    private string activeTab = "orders";
+    private string filterText = string.Empty;
+
+    private List<Order> FilteredECommerceOrders =>
+        string.IsNullOrWhiteSpace(filterText)
+            ? eCommerceOrders
+            : eCommerceOrders.Where(o =>
+                o.Id.ToString().Contains(filterText) ||
+                (o.User != null && o.User.FullName.Contains(filterText, StringComparison.OrdinalIgnoreCase)) ||
+                o.Status.Contains(filterText, StringComparison.OrdinalIgnoreCase)).ToList();
+
+    private List<Sale> FilteredPosSales =>
+        string.IsNullOrWhiteSpace(filterText)
+            ? allSales
+            : allSales.Where(s =>
+                (s.Customer != null && s.Customer.FullName.Contains(filterText, StringComparison.OrdinalIgnoreCase)) ||
+                (s.Product != null && s.Product.Name.Contains(filterText, StringComparison.OrdinalIgnoreCase))).ToList();
 
     protected override async Task OnInitializedAsync() => await LoadData();
 
@@ -102,40 +317,19 @@
         products = await ProductServices.GetProductsAsync();
     }
 
-    private async Task HandleRecordSale()
-    {
-        errorMessage = string.Empty;
-        if (newSale.CustomerId == 0 || newSale.ProductId == 0)
-        {
-            errorMessage = "Please select both a customer and a product.";
-            return;
-        }
-
-        var result = await SalesService.RecordSaleAsync(newSale);
-        if (!result.Success)
-        {
-            errorMessage = result.Error;
-            return;
-        }
-
-        newSale = new();
-        await LoadData();
-        StateHasChanged();
-    }
-
     private async Task DeleteSale(int id)
     {
         await SalesService.DeleteSaleAsync(id);
         await LoadData();
-        StateHasChanged();
+        await JSRuntime.InvokeVoidAsync("DashboardAnimations.showToast", "Record Deleted", $"POS Sale record #{id} was deleted.", "info");
     }
 
     private static string GetStatusBadge(string status) => status switch
     {
-        "Paid" => "bg-info text-dark",
-        "Shipped" => "bg-primary",
-        "Delivered" => "bg-success",
-        "Cancelled" => "bg-danger",
-        _ => "bg-warning text-dark"
+        "Paid" => "badge-glow-info",
+        "Shipped" => "bg-primary text-white",
+        "Delivered" => "badge-glow-success",
+        "Cancelled" => "badge-glow-danger",
+        _ => "badge-glow-warning"
     };
 }

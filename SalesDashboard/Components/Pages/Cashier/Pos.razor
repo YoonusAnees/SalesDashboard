@@ -1,4 +1,4 @@
-﻿@page "/pos"
+@page "/pos"
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Admin,Cashier")]
 @using Microsoft.AspNetCore.Authorization
@@ -8,144 +8,349 @@
 @inject ISalesService SalesService
 @inject ICustomerService CustomerServices
 @inject IProductService ProductServices
+@inject IJSRuntime JSRuntime
 
-<PageTitle>POS Terminal</PageTitle>
+<PageTitle>POS Terminal - Cashier Counter</PageTitle>
 
-<h2>POS Terminal</h2>
+<!-- POS Terminal Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="pulse-dot pulse-green"></span>
+            <span class="text-uppercase fw-bold text-info small letter-spacing-1">Cashier Station &bull; Active Terminal</span>
+        </div>
+        <h2 class="fw-bold mb-0">Point of Sale (POS) Terminal</h2>
+        <p class="text-muted small mb-0">Record retail in-store sales, deduct stock instantly, and manage transactions.</p>
+    </div>
 
-<!-- KPI Cards -->
-<div class="row mb-4">
-    <div class="col-md-3">
-        <div class="card p-3 bg-light">
-            <h6>Completed Revenue</h6>
-            <h4>LKR @dashboardSummary.TotalCompletedRevenue.ToString("N2")</h4>
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-dark-subtle text-light border border-secondary-subtle px-3 py-2">
+            <i class="bi bi-person-badge me-1"></i> Cashier Session
+        </span>
+    </div>
+</div>
+
+<!-- POS Metrics Summary Bar -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="kpi-card kpi-success gsap-card shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small text-muted text-uppercase fw-bold">Settled Revenue</span>
+                <i class="bi bi-cash-stack text-success fs-5"></i>
+            </div>
+            <h4 class="fw-bold mb-0 text-dark gsap-counter"
+                data-counter-target="@dashboardSummary.TotalCompletedRevenue"
+                data-counter-prefix="LKR "
+                data-counter-decimals="2">
+                LKR @dashboardSummary.TotalCompletedRevenue.ToString("N2")
+            </h4>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card p-3 bg-light">
-            <h6>Total POS Sales</h6>
-            <h4>@dashboardSummary.TotalSalesCount</h4>
+    <div class="col-sm-6 col-lg-3">
+        <div class="kpi-card kpi-primary gsap-card shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small text-muted text-uppercase fw-bold">Total Sales</span>
+                <i class="bi bi-receipt text-primary fs-5"></i>
+            </div>
+            <h4 class="fw-bold mb-0 text-dark gsap-counter"
+                data-counter-target="@dashboardSummary.TotalSalesCount">
+                @dashboardSummary.TotalSalesCount
+            </h4>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card p-3 bg-light">
-            <h6>Pending Sales</h6>
-            <h4>@dashboardSummary.PendingSalesCount</h4>
+    <div class="col-sm-6 col-lg-3">
+        <div class="kpi-card kpi-warning gsap-card shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small text-muted text-uppercase fw-bold">Pending Invoices</span>
+                <i class="bi bi-hourglass-split text-warning fs-5"></i>
+            </div>
+            <h4 class="fw-bold mb-0 text-dark gsap-counter"
+                data-counter-target="@dashboardSummary.PendingSalesCount">
+                @dashboardSummary.PendingSalesCount
+            </h4>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card p-3 bg-light">
-            <h6>Registered Customers</h6>
-            <h4>@dashboardSummary.RegisteredCustomerCount</h4>
+    <div class="col-sm-6 col-lg-3">
+        <div class="kpi-card kpi-info gsap-card shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small text-muted text-uppercase fw-bold">Customers</span>
+                <i class="bi bi-people text-info fs-5"></i>
+            </div>
+            <h4 class="fw-bold mb-0 text-dark gsap-counter"
+                data-counter-target="@dashboardSummary.RegisteredCustomerCount">
+                @dashboardSummary.RegisteredCustomerCount
+            </h4>
         </div>
     </div>
 </div>
 
-<!-- Record New Sale -->
-<div class="card p-3 mb-4">
-    <h5>Record New Sale</h5>
-    @if (!string.IsNullOrEmpty(errorMessage))
-    {
-        <div class="alert alert-danger">@errorMessage</div>
-    }
-    @if (!string.IsNullOrEmpty(successMessage))
-    {
-        <div class="alert alert-success">@successMessage</div>
-    }
+<!-- Main Cashier Workspace (Catalog + Register) -->
+<div class="row g-4 mb-5">
+    <!-- Left Column: Quick Product Picker -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm p-4 h-100 gsap-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-grid text-primary"></i> Quick Product Selector
+                </h5>
+                <span class="text-muted small">Tap to select for register</span>
+            </div>
 
-    <EditForm Model="newSale" OnValidSubmit="HandleRecordSale">
-        <DataAnnotationsValidator />
-        <ValidationSummary class="text-danger" />
+            <!-- Product Search -->
+            <div class="input-group mb-3">
+                <span class="input-group-text bg-white border-end-0 text-muted">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input @bind="productSearch" @bind:event="oninput"
+                       class="form-control border-start-0"
+                       placeholder="Filter catalog products..." />
+            </div>
 
-        <div class="row g-2 align-items-end">
-            <div class="col-md-3">
-                <label class="form-label">Customer</label>
-                <InputSelect @bind-Value="newSale.CustomerId" class="form-select">
-                    <option value="0">-- Select Customer --</option>
-                    @foreach (var c in customers)
+            <!-- Product Quick-Select Grid -->
+            <div class="pos-product-grid overflow-y-auto" style="max-height: 380px;">
+                <div class="row g-2">
+                    @foreach (var p in FilteredProducts)
                     {
-                        <option value="@c.Id">@c.FullName</option>
+                        var isSelected = newSale.ProductId == p.Id;
+                        var isOut = p.StockQuantity <= 0;
+
+                        <div class="col-sm-6 col-md-4">
+                            <button type="button"
+                                    class="w-100 text-start p-3 rounded-3 border transition-all pos-item-card @(isSelected ? "border-primary bg-primary-subtle shadow-sm" : "bg-white")"
+                                    disabled="@isOut"
+                                    @onclick="() => SelectProduct(p)">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <span class="badge bg-light text-secondary border small">@p.Category</span>
+                                    <span class="badge @(isOut ? "bg-danger" : p.StockQuantity <= 5 ? "badge-glow-warning" : "badge-glow-success") small">
+                                        @(isOut ? "0 left" : $"{p.StockQuantity} left")
+                                    </span>
+                                </div>
+                                <div class="fw-bold text-dark text-truncate mb-1" title="@p.Name">@p.Name</div>
+                                <div class="text-primary fw-semibold small">LKR @p.UnitPrice.ToString("N2")</div>
+                            </button>
+                        </div>
                     }
-                </InputSelect>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">Product</label>
-                <InputSelect @bind-Value="newSale.ProductId" class="form-select">
-                    <option value="0">-- Select Product --</option>
-                    @foreach (var p in products)
-                    {
-                        <option value="@p.Id">@p.Name (LKR @p.UnitPrice.ToString("N2") - @p.StockQuantity left)</option>
-                    }
-                </InputSelect>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label">Qty</label>
-                <InputNumber @bind-Value="newSale.Quantity" class="form-control" />
-            </div>
-            <div class="col-md-2 form-check mb-2">
-                <InputCheckbox @bind-Value="newSale.IsCompleted" class="form-check-input" id="completedCheck" />
-                <label class="form-check-label" for="completedCheck">Completed</label>
-            </div>
-            <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100">Record Sale</button>
+                </div>
             </div>
         </div>
-    </EditForm>
+    </div>
+
+    <!-- Right Column: Current Register Bill & Tender -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm p-4 h-100 gsap-card" style="background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-receipt-cutoff text-success"></i> Current Transaction
+                </h5>
+                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                    Live Bill
+                </span>
+            </div>
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger alert-dismissible fade show small mb-3">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> @errorMessage
+                    <button type="button" class="btn-close" @onclick="() => errorMessage = string.Empty"></button>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(successMessage))
+            {
+                <div class="alert alert-success alert-dismissible fade show small mb-3">
+                    <i class="bi bi-check-circle-fill me-1"></i> @successMessage
+                    <button type="button" class="btn-close" @onclick="() => successMessage = string.Empty"></button>
+                </div>
+            }
+
+            <EditForm Model="newSale" OnValidSubmit="HandleRecordSale">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="text-danger small" />
+
+                <!-- Customer Selection -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Customer Account *</label>
+                    <InputSelect @bind-Value="newSale.CustomerId" class="form-select">
+                        <option value="0">-- Select Customer --</option>
+                        @foreach (var c in customers)
+                        {
+                            <option value="@c.Id">@c.FullName (@c.PhoneNumber)</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <!-- Selected Product Display / Selector -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Item *</label>
+                    <InputSelect @bind-Value="newSale.ProductId" class="form-select">
+                        <option value="0">-- Choose Item From List or Catalog --</option>
+                        @foreach (var p in products)
+                        {
+                            <option value="@p.Id" disabled="@(p.StockQuantity <= 0)">
+                                @p.Name (LKR @p.UnitPrice.ToString("N2") - @p.StockQuantity in stock)
+                            </option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <!-- Quantity and Settlement -->
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">Quantity</label>
+                        <div class="input-group">
+                            <button type="button" class="btn btn-outline-secondary" disabled="@(newSale.Quantity <= 1)" @onclick="DecrementQty">
+                                <i class="bi bi-dash"></i>
+                            </button>
+                            <InputNumber @bind-Value="newSale.Quantity" class="form-control text-center fw-bold" min="1" />
+                            <button type="button" class="btn btn-outline-secondary" @onclick="IncrementQty">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-6 d-flex flex-column justify-content-end">
+                        <div class="form-check form-switch p-2 bg-light rounded-3 border">
+                            <InputCheckbox @bind-Value="newSale.IsCompleted" class="form-check-input ms-0 me-2" id="isCompletedSwitch" />
+                            <label class="form-check-label fw-semibold small" for="isCompletedSwitch">
+                                Paid &amp; Completed
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculation Summary Box -->
+                <div class="p-3 mb-4 rounded-3 bg-white border shadow-sm">
+                    <div class="d-flex justify-content-between text-muted small mb-1">
+                        <span>Unit Price</span>
+                        <span>LKR @SelectedProductPrice.ToString("N2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span>Quantity</span>
+                        <span>&times; @newSale.Quantity</span>
+                    </div>
+                    <hr class="my-2" />
+                    <div class="d-flex justify-content-between align-items-baseline">
+                        <span class="fw-bold">Total Payable</span>
+                        <span class="fs-4 fw-bold text-primary">LKR @CurrentBillTotal.ToString("N2")</span>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-check2-circle fs-5"></i>
+                    <span>Record &amp; Issue Receipt</span>
+                </button>
+            </EditForm>
+        </div>
+    </div>
 </div>
 
-<!-- POS Sales Table -->
-<div class="mt-4">
-    <h4>POS Sales (@allSales.Count)</h4>
+<!-- POS Recent Transactions Table -->
+<div class="card border-0 shadow-sm overflow-hidden gsap-card">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">Recent POS Transactions (@allSales.Count)</h5>
+        <span class="badge bg-light text-muted border">Live Cashier Log</span>
+    </div>
+
     @if (allSales.Count == 0)
     {
-        <div class="alert alert-info">No POS sales recorded yet.</div>
+        <div class="p-5 text-center text-muted">
+            <i class="bi bi-inbox fs-1 mb-2 d-block"></i>
+            No POS sales recorded yet. Use the register above to make your first sale!
+        </div>
     }
     else
     {
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Customer</th>
-                    <th>Product</th>
-                    <th>Qty</th>
-                    <th>Total</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var s in allSales)
-                {
+        <div class="table-responsive">
+            <table class="table modern-table align-middle mb-0">
+                <thead>
                     <tr>
-                        <td>@DateTime.SpecifyKind(s.SaleDate, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
-                        <td>@s.Customer?.FullName</td>
-                        <td>@s.Product?.Name</td>
-                        <td>@s.Quantity</td>
-                        <td>LKR @s.TotalAmount.ToString("N2")</td>
-                        <td>
-                            <span class="badge @(s.IsCompleted ? "bg-success" : "bg-warning text-dark")">
-                                @(s.IsCompleted ? "Completed" : "Pending")
-                            </span>
-                        </td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteSale(s.Id)">Delete</button>
-                        </td>
+                        <th>Date &amp; Time</th>
+                        <th>Customer</th>
+                        <th>Product Sold</th>
+                        <th>Qty</th>
+                        <th>Total Amount</th>
+                        <th>Payment Status</th>
+                        <th class="text-end">Action</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (var s in allSales)
+                    {
+                        <tr class="gsap-stagger-item">
+                            <td class="text-secondary small text-nowrap">
+                                @DateTime.SpecifyKind(s.SaleDate, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark">@s.Customer?.FullName</div>
+                                <div class="small text-muted">@s.Customer?.PhoneNumber</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@s.Product?.Name</div>
+                                <span class="badge bg-light text-secondary border">@s.Product?.Category</span>
+                            </td>
+                            <td>@s.Quantity</td>
+                            <td class="fw-bold text-primary text-nowrap">
+                                LKR @s.TotalAmount.ToString("N2")
+                            </td>
+                            <td>
+                                <span class="badge @(s.IsCompleted ? "badge-glow-success" : "badge-glow-warning")">
+                                    <span class="pulse-dot @(s.IsCompleted ? "pulse-green" : "pulse-amber")"></span>
+                                    @(s.IsCompleted ? "Completed" : "Pending")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-danger border-0 p-2"
+                                        title="Delete sale"
+                                        @onclick="() => DeleteSale(s.Id)">
+                                    <i class="bi bi-trash3-fill"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     }
 </div>
+
+<style>
+    .pos-item-card {
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .pos-item-card:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+</style>
 
 @code {
     private List<Sale> allSales = new();
     private DashboardSummeryDto dashboardSummary = new(0m, 0, 0, 0);
     private List<Customer> customers = new();
     private List<Product> products = new();
-    private Sale newSale = new();
+    private Sale newSale = new() { Quantity = 1, IsCompleted = true };
     private string errorMessage = string.Empty;
     private string successMessage = string.Empty;
+    private string productSearch = string.Empty;
+
+    private IEnumerable<Product> FilteredProducts =>
+        string.IsNullOrWhiteSpace(productSearch)
+            ? products
+            : products.Where(p => p.Name.Contains(productSearch, StringComparison.OrdinalIgnoreCase) ||
+                                  p.Category.Contains(productSearch, StringComparison.OrdinalIgnoreCase));
+
+    private decimal SelectedProductPrice
+    {
+        get
+        {
+            var p = products.FirstOrDefault(x => x.Id == newSale.ProductId);
+            return p?.UnitPrice ?? 0m;
+        }
+    }
+
+    private decimal CurrentBillTotal => SelectedProductPrice * Math.Max(1, newSale.Quantity);
 
     protected override async Task OnInitializedAsync() => await LoadData();
 
@@ -157,6 +362,30 @@
         products = await ProductServices.GetProductsAsync();
     }
 
+    private void SelectProduct(Product p)
+    {
+        newSale.ProductId = p.Id;
+        StateHasChanged();
+    }
+
+    private void IncrementQty()
+    {
+        var prod = products.FirstOrDefault(p => p.Id == newSale.ProductId);
+        if (prod != null && newSale.Quantity >= prod.StockQuantity)
+        {
+            return;
+        }
+        newSale.Quantity++;
+    }
+
+    private void DecrementQty()
+    {
+        if (newSale.Quantity > 1)
+        {
+            newSale.Quantity--;
+        }
+    }
+
     private async Task HandleRecordSale()
     {
         errorMessage = string.Empty;
@@ -164,13 +393,15 @@
 
         if (newSale.CustomerId == 0 || newSale.ProductId == 0)
         {
-            errorMessage = "Please select both a customer and a product.";
+            errorMessage = "Please choose both a customer and an item from the register.";
+            await JSRuntime.InvokeVoidAsync("DashboardAnimations.showToast", "Incomplete Form", errorMessage, "warning");
             return;
         }
 
         if (newSale.Quantity <= 0)
         {
             errorMessage = "Quantity must be at least 1.";
+            await JSRuntime.InvokeVoidAsync("DashboardAnimations.showToast", "Invalid Quantity", errorMessage, "warning");
             return;
         }
 
@@ -178,11 +409,15 @@
         if (!result.Success)
         {
             errorMessage = result.Error;
+            await JSRuntime.InvokeVoidAsync("DashboardAnimations.showToast", "Sale Failed", result.Error, "error");
             return;
         }
 
-        successMessage = "Sale recorded successfully!";
-        newSale = new();
+        successMessage = "POS Sale successfully recorded!";
+        await JSRuntime.InvokeVoidAsync("DashboardAnimations.celebrateSuccess");
+        await JSRuntime.InvokeVoidAsync("DashboardAnimations.showToast", "Sale Completed!", "In-store POS sale successfully recorded and stock updated.", "success");
+
+        newSale = new() { Quantity = 1, IsCompleted = true };
         await LoadData();
     }
 
@@ -192,5 +427,6 @@
         successMessage = string.Empty;
         await SalesService.DeleteSaleAsync(id);
         await LoadData();
+        await JSRuntime.InvokeVoidAsync("DashboardAnimations.showToast", "Sale Deleted", $"Transaction #{id} removed.", "info");
     }
 }

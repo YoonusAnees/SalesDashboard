@@ -1,4 +1,4 @@
-﻿@page "/cart"
+@page "/cart"
 @attribute [Authorize]
 @rendermode InteractiveServer
 @using System.Security.Claims
@@ -10,125 +10,239 @@
 @inject IOrderService OrderService
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
 
-<PageTitle>Shopping Cart</PageTitle>
+<PageTitle>Shopping Cart - SalesDashboard</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0 fw-bold">Your Shopping Cart</h2>
-    <a href="shop" class="btn btn-outline-secondary btn-sm">Continue Shopping</a>
+<!-- Header & Navigation -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                <i class="bi bi-cart-check me-1"></i> Checkout Process
+            </span>
+        </div>
+        <h2 class="fw-bold mb-0">Your Shopping Cart</h2>
+    </div>
+    <a href="shop" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+        <i class="bi bi-arrow-left"></i>
+        <span>Continue Shopping</span>
+    </a>
 </div>
 
 @if (!string.IsNullOrEmpty(statusMessage))
 {
-    <div class="alert @(isError ? "alert-danger" : "alert-success") alert-dismissible fade show">
-        @statusMessage
+    <div class="alert @(isError ? "alert-danger" : "alert-success") alert-dismissible fade show shadow-sm mb-4">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi @(isError ? "bi-exclamation-triangle-fill" : "bi-check-circle-fill") fs-5"></i>
+            <div>@statusMessage</div>
+        </div>
         <button type="button" class="btn-close" @onclick="() => statusMessage = string.Empty"></button>
     </div>
 }
 
 @if (cartItems.Count == 0)
 {
-    <div class="card border-0 shadow-sm p-5 text-center">
-        <h5 class="text-muted mb-3">Your cart is currently empty.</h5>
+    <div class="card border-0 shadow-sm p-5 text-center my-4 gsap-card">
+        <div class="empty-cart-icon-box mx-auto mb-3">
+            <i class="bi bi-bag-x text-muted display-4"></i>
+        </div>
+        <h4 class="fw-bold mb-2">Your shopping cart is empty</h4>
+        <p class="text-muted small mb-4 col-md-6 mx-auto">
+            Explore our curated selection of high-performance tech, accessories, and audio essentials with live stock availability.
+        </p>
         <div>
-            <a href="shop" class="btn btn-primary">Browse Products</a>
+            <a href="shop" class="btn btn-primary btn-lg px-4">
+                <i class="bi bi-bag-plus me-2"></i> Start Shopping Now
+            </a>
         </div>
     </div>
 }
 else
 {
     <div class="row g-4">
-        <!-- Cart Items Table -->
+        <!-- Cart Items List (Mobile-friendly responsive view) -->
         <div class="col-lg-8">
-            <div class="card border-0 shadow-sm">
-                <div class="table-responsive">
-                    <table class="table align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Product</th>
-                                <th>Price</th>
-                                <th style="width: 150px;">Quantity</th>
-                                <th>Subtotal</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in cartItems)
-                            {
-                                var unitPrice = item.Product?.UnitPrice ?? 0m;
-                                var lineTotal = unitPrice * item.Quantity;
+            <div class="card border-0 shadow-sm overflow-hidden gsap-card">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Cart Items (@cartItems.Sum(c => c.Quantity))</h5>
+                    <span class="text-muted small">Real-time stock reservation</span>
+                </div>
 
+                <div class="p-0">
+                    <div class="table-responsive">
+                        <table class="table modern-table align-middle mb-0">
+                            <thead>
                                 <tr>
-                                    <td>
-                                        <div class="fw-semibold">@item.Product?.Name</div>
-                                        <div class="small text-muted">@item.Product?.Category</div>
-                                    </td>
-                                    <td>LKR @unitPrice.ToString("N2")</td>
-                                    <td>
-                                        <div class="input-group input-group-sm">
-                                            <button class="btn btn-outline-secondary"
-                                                    @onclick="() => ChangeQty(item.Id, item.Quantity - 1)">
-                                                -
-                                            </button>
-                                            <span class="input-group-text bg-white px-3">@item.Quantity</span>
-                                            <button class="btn btn-outline-secondary"
-                                                    disabled="@(item.Product is not null && item.Quantity >= item.Product.StockQuantity)"
-                                                    @onclick="() => ChangeQty(item.Id, item.Quantity + 1)">
-                                                +
-                                            </button>
-                                        </div>
-                                    </td>
-                                    <td class="fw-semibold">LKR @lineTotal.ToString("N2")</td>
-                                    <td class="text-end">
-                                        <button class="btn btn-sm btn-outline-danger"
-                                                @onclick="() => RemoveItem(item.Id)">
-                                            Remove
-                                        </button>
-                                    </td>
+                                    <th>Product Details</th>
+                                    <th>Price</th>
+                                    <th style="min-width: 140px;">Quantity</th>
+                                    <th>Subtotal</th>
+                                    <th class="text-end">Action</th>
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in cartItems)
+                                {
+                                    var unitPrice = item.Product?.UnitPrice ?? 0m;
+                                    var lineTotal = unitPrice * item.Quantity;
+                                    var isMaxStock = item.Product is not null && item.Quantity >= item.Product.StockQuantity;
+
+                                    <tr class="gsap-stagger-item">
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="cart-item-icon bg-light rounded-3 p-2 text-primary">
+                                                    <i class="bi bi-box-seam fs-4"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="fw-bold text-dark">@item.Product?.Name</div>
+                                                    <span class="badge bg-light text-secondary border">@item.Product?.Category</span>
+                                                    @if (item.Product != null && item.Product.StockQuantity <= 5)
+                                                    {
+                                                        <span class="badge badge-glow-warning ms-1">
+                                                            Only @item.Product.StockQuantity left
+                                                        </span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-nowrap text-secondary">
+                                            LKR @unitPrice.ToString("N2")
+                                        </td>
+                                        <td>
+                                            <div class="input-group input-group-sm quantity-group">
+                                                <button class="btn btn-outline-secondary"
+                                                        type="button"
+                                                        disabled="@(item.Quantity <= 1)"
+                                                        @onclick="() => ChangeQty(item.Id, item.Quantity - 1)">
+                                                    <i class="bi bi-dash"></i>
+                                                </button>
+                                                <span class="input-group-text bg-white px-3 fw-bold">@item.Quantity</span>
+                                                <button class="btn btn-outline-secondary"
+                                                        type="button"
+                                                        disabled="@isMaxStock"
+                                                        @onclick="() => ChangeQty(item.Id, item.Quantity + 1)">
+                                                    <i class="bi bi-plus"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                        <td class="fw-bold text-primary text-nowrap">
+                                            LKR @lineTotal.ToString("N2")
+                                        </td>
+                                        <td class="text-end">
+                                            <button class="btn btn-sm btn-outline-danger border-0 p-2"
+                                                    title="Remove item"
+                                                    @onclick="() => RemoveItem(item.Id)">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Order Summary & Checkout -->
+        <!-- Order Summary & Checkout Card -->
         <div class="col-lg-4">
-            <div class="card border-0 shadow-sm p-4">
-                <h5 class="fw-bold mb-3">Order Summary</h5>
+            <div class="card border-0 shadow-sm p-4 sticky-top gsap-card" style="top: 80px;">
+                <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-receipt text-primary"></i> Order Summary
+                </h5>
 
                 <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Items (@cartItems.Sum(c => c.Quantity))</span>
-                    <span>LKR @CartTotal.ToString("N2")</span>
+                    <span class="text-muted">Total Items</span>
+                    <span class="fw-semibold">@cartItems.Sum(c => c.Quantity) Units</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Items Subtotal</span>
+                    <span class="fw-semibold">LKR @CartTotal.ToString("N2")</span>
                 </div>
                 <div class="d-flex justify-content-between mb-3">
-                    <span class="text-muted">Shipping</span>
-                    <span class="text-success fw-semibold">Free</span>
-                </div>
-                <hr />
-                <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
-                    <span>Total</span>
-                    <span class="text-primary">LKR @CartTotal.ToString("N2")</span>
+                    <span class="text-muted">Shipping &amp; Delivery</span>
+                    <span class="text-success fw-bold">
+                        <i class="bi bi-truck me-1"></i> FREE
+                    </span>
                 </div>
 
+                <div class="p-3 mb-3 bg-success-subtle text-success rounded-3 small border border-success-subtle">
+                    <i class="bi bi-patch-check-fill me-1"></i> You unlocked Free Express Courier Delivery!
+                </div>
+
+                <hr class="my-3" />
+
+                <div class="d-flex justify-content-between align-items-baseline mb-4">
+                    <span class="fw-bold fs-5">Grand Total</span>
+                    <span class="fs-4 fw-bold text-primary">LKR @CartTotal.ToString("N2")</span>
+                </div>
+
+                <!-- Shipping Address Form -->
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Shipping Address</label>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label fw-semibold small mb-0">Shipping Address *</label>
+                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none small" @onclick="FillSampleAddress">
+                            Use Sample
+                        </button>
+                    </div>
                     <textarea @bind="shippingAddress"
                               class="form-control"
                               rows="3"
-                              placeholder="Enter your full delivery address..."></textarea>
+                              placeholder="House / Apt, Street Address, City, Postal Code..."></textarea>
                 </div>
 
-                <button class="btn btn-primary w-100 py-2 fw-semibold"
+                <!-- Checkout Button -->
+                <button class="btn btn-primary w-100 py-3 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm"
                         disabled="@isProcessing"
                         @onclick="PlaceOrder">
-                    @(isProcessing ? "Processing Order..." : "Place Order")
+                    @if (isProcessing)
+                    {
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                        <span>Confirming &amp; Reserving Stock...</span>
+                    }
+                    else
+                    {
+                        <i class="bi bi-shield-lock-fill"></i>
+                        <span>Complete Order &bull; LKR @CartTotal.ToString("N2")</span>
+                    }
                 </button>
+
+                <div class="text-center mt-3 small text-muted">
+                    <i class="bi bi-lock-fill me-1 text-success"></i> 256-Bit SSL Encrypted Checkout
+                </div>
             </div>
         </div>
     </div>
 }
+
+<style>
+    .empty-cart-icon-box {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .cart-item-icon {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .quantity-group .btn {
+        width: 32px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
 
 @code {
     private List<CartItem> cartItems = new();
@@ -157,12 +271,20 @@ else
     {
         await CartService.UpdateQuantityAsync(userId, cartItemId, newQty);
         await LoadCart();
+        await JSRuntime.InvokeVoidAsync("DashboardAnimations.pulseElement", "#nav-cart-btn");
     }
 
     private async Task RemoveItem(int cartItemId)
     {
         await CartService.RemoveItemAsync(userId, cartItemId);
         await LoadCart();
+        await JSRuntime.InvokeVoidAsync("DashboardAnimations.showToast", "Item Removed", "Product was removed from your cart.", "info");
+        await JSRuntime.InvokeVoidAsync("DashboardAnimations.pulseElement", "#nav-cart-btn");
+    }
+
+    private void FillSampleAddress()
+    {
+        shippingAddress = "No. 45/A, Lotus Grove, Colombo 07, Western Province, Sri Lanka";
     }
 
     private async Task PlaceOrder()
@@ -173,7 +295,8 @@ else
         if (string.IsNullOrWhiteSpace(shippingAddress))
         {
             isError = true;
-            statusMessage = "Please enter a shipping address before placing your order.";
+            statusMessage = "Please enter your delivery shipping address before placing your order.";
+            await JSRuntime.InvokeVoidAsync("DashboardAnimations.showToast", "Address Missing", statusMessage, "warning");
             return;
         }
 
@@ -185,10 +308,17 @@ else
         {
             isError = true;
             statusMessage = result.Error;
+            await JSRuntime.InvokeVoidAsync("DashboardAnimations.showToast", "Checkout Failed", result.Error, "error");
             await LoadCart();
             return;
         }
 
+        // Trigger celebratory GSAP Confetti!
+        await JSRuntime.InvokeVoidAsync("DashboardAnimations.celebrateSuccess");
+        await JSRuntime.InvokeVoidAsync("DashboardAnimations.showToast", "Order Placed Successfully!", "Your order has been recorded. Redirecting to your orders...", "success");
+
+        // Short delay so customer sees the confetti burst
+        await Task.Delay(1200);
         Navigation.NavigateTo("/my-orders", forceLoad: true);
     }
 }

@@ -100,7 +100,52 @@ public partial class Program
                 await userManager.AddToRoleAsync(cashier, "Cashier");
             }
 
+            var customerEmail = "customer@store.com";
+            if (await userManager.FindByEmailAsync(customerEmail) is null)
+            {
+                var customer = new ApplicationUser
+                {
+                    UserName = customerEmail,
+                    Email = customerEmail,
+                    FullName = "Sample Customer",
+                    CreateAt = DateTime.UtcNow,
+                    EmailConfirmed = true
+                };
+                await userManager.CreateAsync(customer, "Customer123");
+                await userManager.AddToRoleAsync(customer, "Customer");
+            }
 
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            if (!await db.Products.AnyAsync())
+            {
+                var sampleProducts = new List<Product>
+                {
+                    new() { Name = "MacBook Pro 16\" M3 Max", Category = "Laptops", UnitPrice = 899000.00m, StockQuantity = 8, Description = "High-performance workstation laptop with Apple Silicon M3 Max." },
+                    new() { Name = "Dell XPS 15 OLED", Category = "Laptops", UnitPrice = 575000.00m, StockQuantity = 12, Description = "Sleek infinity-edge OLED display laptop for creators." },
+                    new() { Name = "iPhone 16 Pro Max 256GB", Category = "Smartphones", UnitPrice = 450000.00m, StockQuantity = 15, Description = "Titanium design, A18 Pro chip, and advanced camera system." },
+                    new() { Name = "Samsung Galaxy S24 Ultra", Category = "Smartphones", UnitPrice = 415000.00m, StockQuantity = 10, Description = "Galaxy AI powerhouse with built-in S-Pen and 200MP camera." },
+                    new() { Name = "Sony WH-1000XM5 Wireless", Category = "Audio", UnitPrice = 115000.00m, StockQuantity = 22, Description = "Industry-leading noise cancelling wireless headphones." },
+                    new() { Name = "Apple AirPods Pro (2nd Gen)", Category = "Audio", UnitPrice = 85000.00m, StockQuantity = 30, Description = "Active noise cancellation and adaptive audio transparency." },
+                    new() { Name = "Keychron Q1 Pro Mechanical", Category = "Accessories", UnitPrice = 68000.00m, StockQuantity = 18, Description = "Custom wireless mechanical keyboard with hot-swappable switches." },
+                    new() { Name = "Logitech MX Master 3S Mouse", Category = "Accessories", UnitPrice = 36000.00m, StockQuantity = 25, Description = "Ergonomic quiet precision mouse with 8K DPI tracking." },
+                    new() { Name = "LG UltraFine 32\" 4K Monitor", Category = "Monitors", UnitPrice = 185000.00m, StockQuantity = 6, Description = "UHD Ergo IPS monitor with USB-C 90W power delivery." }
+                };
+                db.Products.AddRange(sampleProducts);
+                await db.SaveChangesAsync();
+            }
+
+            if (!await db.Customers.AnyAsync())
+            {
+                var sampleCustomers = new List<Customer>
+                {
+                    new() { FullName = "Kasun Perera", Email = "kasun.perera@example.com", PhoneNumber = "+94 77 123 4567", Address = "142 Galle Road, Colombo 03" },
+                    new() { FullName = "Amara Silva", Email = "amara.silva@example.com", PhoneNumber = "+94 71 987 6543", Address = "25 Kandy Road, Kiribathgoda" },
+                    new() { FullName = "Dishan Fernando", Email = "dishan.f@example.com", PhoneNumber = "+94 76 555 1212", Address = "88 Negombo Road, Ja-Ela" },
+                    new() { FullName = "Nethmi Jayawardena", Email = "nethmi.j@example.com", PhoneNumber = "+94 70 333 4455", Address = "12 Havelock Road, Colombo 05" }
+                };
+                db.Customers.AddRange(sampleCustomers);
+                await db.SaveChangesAsync();
+            }
         }
 
         if (!app.Environment.IsDevelopment())

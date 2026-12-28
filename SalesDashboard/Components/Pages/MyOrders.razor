@@ -1,4 +1,4 @@
-﻿@page "/my-orders"
+@page "/my-orders"
 @attribute [Authorize]
 @rendermode InteractiveServer
 @using System.Security.Claims
@@ -9,53 +9,113 @@
 @inject IOrderService OrderService
 @inject AuthenticationStateProvider AuthStateProvider
 
-<PageTitle>My Orders</PageTitle>
+<PageTitle>My Orders - SalesDashboard</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0 fw-bold">My Orders</h2>
-    <a href="shop" class="btn btn-primary btn-sm">Shop More</a>
+<!-- Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                <i class="bi bi-clock-history me-1"></i> Order History
+            </span>
+        </div>
+        <h2 class="fw-bold mb-0">My Orders &amp; Receipts</h2>
+        <p class="text-muted small mb-0">Track delivery status, review previous purchases, and view itemized invoices.</p>
+    </div>
+
+    <a href="shop" class="btn btn-primary d-inline-flex align-items-center gap-2">
+        <i class="bi bi-bag-plus"></i>
+        <span>Shop More Products</span>
+    </a>
 </div>
 
 @if (orders.Count == 0)
 {
-    <div class="card border-0 shadow-sm p-5 text-center">
-        <h5 class="text-muted mb-3">You haven't placed any orders yet.</h5>
+    <div class="card border-0 shadow-sm p-5 text-center my-4 gsap-card">
+        <div class="empty-orders-icon-box mx-auto mb-3">
+            <i class="bi bi-bag-check text-muted display-4"></i>
+        </div>
+        <h4 class="fw-bold mb-2">You haven't placed any orders yet</h4>
+        <p class="text-muted small mb-4 col-md-6 mx-auto">
+            Once you order from our storefront, your order tracking, live status, and receipts will appear here automatically.
+        </p>
         <div>
-            <a href="shop" class="btn btn-primary">Start Shopping</a>
+            <a href="shop" class="btn btn-primary btn-lg px-4">
+                <i class="bi bi-shop me-2"></i> Browse Products
+            </a>
         </div>
     </div>
 }
 else
 {
-    <div class="d-flex flex-column gap-3">
+    <div class="d-flex flex-column gap-4">
         @foreach (var order in orders)
         {
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center py-3">
-                    <div>
-                        <span class="fw-bold me-3">Order #@order.Id</span>
-                        <span class="text-muted small">
-                            @order.OrderDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
-                        </span>
-                    </div>
+            <div class="card border-0 shadow-sm overflow-hidden gsap-card">
+                <!-- Order Header Card Bar -->
+                <div class="card-header bg-white p-3 p-md-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-3">
                     <div class="d-flex align-items-center gap-3">
-                        <span class="badge @GetStatusBadge(order.Status)">@order.Status</span>
-                        <span class="fw-bold text-primary">LKR @order.TotalAmount.ToString("N2")</span>
+                        <div class="order-id-badge p-2 bg-light rounded-3 text-primary fw-bold">
+                            #@order.Id
+                        </div>
+                        <div>
+                            <div class="fw-bold text-dark">Order Placed</div>
+                            <div class="text-muted small">
+                                <i class="bi bi-calendar3 me-1"></i> @order.OrderDate.ToLocalTime().ToString("MMM dd, yyyy &bull; hh:mm tt")
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="badge @GetStatusBadge(order.Status) px-3 py-2 fs-6">
+                            @order.Status
+                        </span>
+                        <div class="text-end">
+                            <small class="text-muted d-block">Grand Total</small>
+                            <span class="fw-bold fs-5 text-primary">LKR @order.TotalAmount.ToString("N2")</span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="card-body">
-                    <p class="small text-muted mb-3">
-                        <strong>Shipping to:</strong> @order.ShippingAddress
-                    </p>
+                <div class="card-body p-3 p-md-4">
+                    <!-- Delivery Progress Tracker Bar -->
+                    <div class="order-progress-tracker mb-4 p-3 bg-light rounded-3 border">
+                        <div class="d-flex justify-content-between text-center position-relative">
+                            <div class="step-point @(IsStepPassed(order.Status, "Pending") ? "step-active" : "")">
+                                <div class="step-dot"><i class="bi bi-receipt"></i></div>
+                                <span class="step-label">Placed</span>
+                            </div>
+                            <div class="step-point @(IsStepPassed(order.Status, "Paid") ? "step-active" : "")">
+                                <div class="step-dot"><i class="bi bi-credit-card"></i></div>
+                                <span class="step-label">Paid</span>
+                            </div>
+                            <div class="step-point @(IsStepPassed(order.Status, "Shipped") ? "step-active" : "")">
+                                <div class="step-dot"><i class="bi bi-truck"></i></div>
+                                <span class="step-label">Dispatched</span>
+                            </div>
+                            <div class="step-point @(IsStepPassed(order.Status, "Delivered") ? "step-active" : "")">
+                                <div class="step-dot"><i class="bi bi-house-check"></i></div>
+                                <span class="step-label">Delivered</span>
+                            </div>
+                        </div>
+                    </div>
 
-                    <div class="table-responsive">
-                        <table class="table table-sm mb-0">
-                            <thead class="table-light">
+                    <!-- Shipping Address Information -->
+                    <div class="d-flex align-items-start gap-2 mb-3 text-secondary small">
+                        <i class="bi bi-geo-alt-fill text-danger mt-1"></i>
+                        <div>
+                            <strong>Delivery Address:</strong> @order.ShippingAddress
+                        </div>
+                    </div>
+
+                    <!-- Itemized Breakdown -->
+                    <div class="table-responsive rounded-2 border">
+                        <table class="table modern-table align-middle mb-0">
+                            <thead>
                                 <tr>
-                                    <th>Product</th>
+                                    <th>Item Details</th>
                                     <th>Unit Price</th>
-                                    <th>Qty</th>
+                                    <th>Quantity</th>
                                     <th class="text-end">Subtotal</th>
                                 </tr>
                             </thead>
@@ -63,10 +123,13 @@ else
                                 @foreach (var item in order.Items)
                                 {
                                     <tr>
-                                        <td>@item.Product?.Name</td>
-                                        <td>LKR @item.UnitPrice.ToString("N2")</td>
-                                        <td>@item.Quantity</td>
-                                        <td class="text-end fw-semibold">
+                                        <td>
+                                            <div class="fw-semibold text-dark">@item.Product?.Name</div>
+                                            <small class="text-muted">@item.Product?.Category</small>
+                                        </td>
+                                        <td class="text-secondary">LKR @item.UnitPrice.ToString("N2")</td>
+                                        <td class="fw-semibold">@item.Quantity</td>
+                                        <td class="text-end fw-bold text-primary">
                                             LKR @((item.UnitPrice * item.Quantity).ToString("N2"))
                                         </td>
                                     </tr>
@@ -79,6 +142,67 @@ else
         }
     </div>
 }
+
+<style>
+    .empty-orders-icon-box {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .order-id-badge {
+        font-size: 1.1rem;
+    }
+
+    .order-progress-tracker {
+        position: relative;
+    }
+
+    .step-point {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+        opacity: 0.5;
+        transition: opacity 0.3s ease;
+    }
+
+    .step-point.step-active {
+        opacity: 1;
+    }
+
+    .step-dot {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 2px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: #64748b;
+        margin-bottom: 4px;
+    }
+
+    .step-point.step-active .step-dot {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #ffffff;
+        box-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    .step-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #475569;
+    }
+</style>
 
 @code {
     private List<Order> orders = new();
@@ -94,12 +218,21 @@ else
         }
     }
 
+    private static bool IsStepPassed(string status, string step)
+    {
+        if (status == "Cancelled") return step == "Pending";
+        var sequence = new[] { "Pending", "Paid", "Shipped", "Delivered" };
+        var statusIdx = Array.IndexOf(sequence, status);
+        var stepIdx = Array.IndexOf(sequence, step);
+        return statusIdx >= stepIdx;
+    }
+
     private static string GetStatusBadge(string status) => status switch
     {
-        "Paid" => "bg-info text-dark",
-        "Shipped" => "bg-primary",
-        "Delivered" => "bg-success",
-        "Cancelled" => "bg-danger",
-        _ => "bg-warning text-dark"
+        "Paid" => "badge-glow-info",
+        "Shipped" => "bg-primary text-white",
+        "Delivered" => "badge-glow-success",
+        "Cancelled" => "badge-glow-danger",
+        _ => "badge-glow-warning"
     };
 }

@@ -1,37 +1,262 @@
-﻿@page "/"
+@page "/"
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthStateProvider
+@using System.Security.Claims
 
-<PageTitle>Home - SalesDashboard Store</PageTitle>
+<PageTitle>Home - SalesDashboard Modern Store &amp; POS</PageTitle>
 
-<div class="p-5 mb-4 bg-dark text-white rounded-4 shadow-sm">
-    <div class="container-fluid py-4">
-        <h1 class="display-5 fw-bold">Shop Quality Tech &amp; Essentials</h1>
-        <p class="col-md-8 fs-5 text-light opacity-75">
-            Browse our live inventory, add items to your cart, and check out securely with real-time stock tracking.
-        </p>
-        <div class="d-flex gap-2 mt-4">
-            <a href="shop" class="btn btn-primary btn-lg px-4">Browse Store</a>
-            <a href="register" class="btn btn-outline-light btn-lg px-4">Create Account</a>
+<!-- Hero Section with GSAP entrance -->
+<div class="hero-container p-4 p-md-5 mb-5 rounded-4 position-relative overflow-hidden shadow-lg gsap-hero" style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #312e81 100%);">
+    <!-- Background Ambient Glow Blobs -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <div class="container-fluid position-relative py-4 py-md-5" style="z-index: 2;">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-8">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-3 rounded-pill glass-panel-dark text-white-50 small border border-light-subtle">
+                    <span class="pulse-dot pulse-green"></span>
+                    <span class="text-white fw-semibold">v2.0 Enterprise Release</span>
+                    <span class="badge bg-primary text-white rounded-pill px-2">Blazor Server + GSAP</span>
+                </div>
+
+                <h1 class="display-4 fw-bold text-white mb-3 tracking-tight">
+                    Next-Gen E-Commerce &amp; <span class="gradient-text">Intelligent POS</span>
+                </h1>
+
+                <p class="fs-5 text-light opacity-80 mb-4 col-xl-10 lead">
+                    Experience seamless real-time retail. Shop live inventory, execute split-second cashier checkouts, and monitor executive sales analytics backed by ACID transactions.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3 pt-2">
+                    <a href="shop" class="btn btn-primary btn-lg px-4 shadow-sm">
+                        <i class="bi bi-bag-check-fill me-2"></i> Browse Storefront
+                    </a>
+                    <a href="pos" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-calculator me-2"></i> POS Cashier
+                    </a>
+                    <a href="sales" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-graph-up me-2"></i> Sales Analytics
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4 text-center d-none d-lg-block">
+                <div class="hero-visual-card p-4 glass-panel-dark shadow-lg animate-float">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="small text-white-50">Live System Health</span>
+                        <span class="badge badge-glow-success">
+                            <i class="bi bi-activity me-1"></i> 99.98%
+                        </span>
+                    </div>
+                    <div class="text-start mb-3">
+                        <div class="small text-white-50">Stock Sync Engine</div>
+                        <h4 class="text-white fw-bold mb-0">Active &amp; Protected</h4>
+                    </div>
+                    <div class="progress mb-3" style="height: 6px; background: rgba(255,255,255,0.1);">
+                        <div class="progress-bar bg-success" style="width: 100%;"></div>
+                    </div>
+                    <div class="d-flex justify-content-between small text-white-50">
+                        <span>EF Core 10</span>
+                        <span>SQL Server</span>
+                        <span>RowVersion</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metric Counters Row inside Hero -->
+        <div class="row g-3 mt-4 pt-3 border-top border-white-subtle text-white">
+            <div class="col-6 col-md-3">
+                <div class="d-flex flex-column">
+                    <span class="fs-3 fw-bold gradient-text" data-counter-target="100" data-counter-suffix="%">100%</span>
+                    <span class="small text-white-50">ACID Concurrency</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="d-flex flex-column">
+                    <span class="fs-3 fw-bold gradient-text" data-counter-target="60" data-counter-suffix=" FPS">60 FPS</span>
+                    <span class="small text-white-50">GSAP Hardware Accel</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="d-flex flex-column">
+                    <span class="fs-3 fw-bold gradient-text" data-counter-target="0" data-counter-prefix="&lt; " data-counter-suffix="50ms">&lt; 50ms</span>
+                    <span class="small text-white-50">Blazor Circuit Latency</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="d-flex flex-column">
+                    <span class="fs-3 fw-bold gradient-text" data-counter-target="3" data-counter-suffix=" Core Roles">3 Roles</span>
+                    <span class="small text-white-50">Admin, Cashier, Customer</span>
+                </div>
+            </div>
         </div>
     </div>
 </div>
 
-<div class="row g-4 text-center">
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-4 h-100">
-            <h5 class="fw-bold">Real-Time Stock</h5>
-            <p class="text-muted mb-0">Live inventory backed by SQL Server with concurrency protection.</p>
-        </div>
+<!-- Section: Core Capabilities Grid -->
+<div class="mb-5">
+    <div class="text-center mb-4">
+        <h6 class="text-primary text-uppercase fw-bold letter-spacing-1">Architecture &amp; Features</h6>
+        <h2 class="fw-bold">Engineered for Omnichannel Retail</h2>
+        <p class="text-muted">Designed for physical retail counters and modern digital storefronts alike.</p>
     </div>
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-4 h-100">
-            <h5 class="fw-bold">Secure Accounts</h5>
-            <p class="text-muted mb-0">Role-based access powered by ASP.NET Core Identity.</p>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-4 border-0 shadow-sm gsap-card card-interactive">
+                <div class="feature-icon bg-primary-subtle text-primary mb-3">
+                    <i class="bi bi-cart4 fs-3"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Live Storefront</h5>
+                <p class="text-muted small mb-3">
+                    Fast product search, instant category filtering, customer cart management, and streamlined checkout.
+                </p>
+                <a href="shop" class="text-primary text-decoration-none fw-semibold small mt-auto">
+                    Open Store <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-4 h-100">
-            <h5 class="fw-bold">Fast Checkout</h5>
-            <p class="text-muted mb-0">ACID transactions ensure every order is accurate and reliable.</p>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-4 border-0 shadow-sm gsap-card card-interactive">
+                <div class="feature-icon bg-info-subtle text-info mb-3">
+                    <i class="bi bi-receipt-cutoff fs-3"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Cashier POS</h5>
+                <p class="text-muted small mb-3">
+                    High-speed point-of-sale interface for store counters with instant inventory deduction and receipt recording.
+                </p>
+                <a href="pos" class="text-info text-decoration-none fw-semibold small mt-auto">
+                    Launch POS <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-4 border-0 shadow-sm gsap-card card-interactive">
+                <div class="feature-icon bg-success-subtle text-success mb-3">
+                    <i class="bi bi-graph-up-arrow fs-3"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Sales Analytics</h5>
+                <p class="text-muted small mb-3">
+                    Real-time revenue tracking, order status breakdown, customer metrics, and financial reporting.
+                </p>
+                <a href="sales" class="text-success text-decoration-none fw-semibold small mt-auto">
+                    View Analytics <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-4 border-0 shadow-sm gsap-card card-interactive">
+                <div class="feature-icon bg-warning-subtle text-warning mb-3">
+                    <i class="bi bi-shield-lock-fill fs-3"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Concurrency Shield</h5>
+                <p class="text-muted small mb-3">
+                    Optimistic concurrency via SQL Server RowVersion prevents race conditions and overselling during surges.
+                </p>
+                <span class="text-muted small mt-auto">
+                    <i class="bi bi-check-circle-fill text-success me-1"></i> RowVersion Protected
+                </span>
+            </div>
         </div>
     </div>
 </div>
+
+<!-- Section: Quick Demo Account Hub -->
+<div class="card p-4 p-md-5 border-0 shadow-sm rounded-4 mb-4 bg-light gsap-card">
+    <div class="row align-items-center gy-4">
+        <div class="col-lg-5">
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white shadow-sm mb-3 text-primary small fw-semibold">
+                <i class="bi bi-person-badge"></i> Role-Based Access Control
+            </div>
+            <h3 class="fw-bold mb-2">Explore Any Role Instantly</h3>
+            <p class="text-muted">
+                SalesDashboard features fine-grained permissions powered by ASP.NET Core Identity. Use the credentials below or sign in directly to inspect each role experience.
+            </p>
+            <div class="d-flex gap-2">
+                <a href="login" class="btn btn-primary">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In Now
+                </a>
+                <a href="register" class="btn btn-outline-secondary">
+                    Create New Account
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="row g-3">
+                <div class="col-sm-4">
+                    <div class="p-3 bg-white rounded-3 border h-100 shadow-sm text-center">
+                        <span class="badge bg-warning text-dark mb-2">Admin</span>
+                        <h6 class="fw-bold mb-1">Administrator</h6>
+                        <p class="text-muted mb-2 font-monospace text-break" style="font-size: 0.775rem;">admin@pos.com<br />Admin123</p>
+                        <small class="text-muted d-block">Access to all modules &amp; executive dashboard</small>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="p-3 bg-white rounded-3 border h-100 shadow-sm text-center">
+                        <span class="badge bg-info text-dark mb-2">Cashier</span>
+                        <h6 class="fw-bold mb-1">Store Cashier</h6>
+                        <p class="text-muted mb-2 font-monospace text-break" style="font-size: 0.775rem;">cashier@pos.com<br />Cashier123</p>
+                        <small class="text-muted d-block">Dedicated in-store POS terminal checkout</small>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="p-3 bg-white rounded-3 border h-100 shadow-sm text-center">
+                        <span class="badge bg-primary mb-2">Customer</span>
+                        <h6 class="fw-bold mb-1">Online Shopper</h6>
+                        <p class="text-muted mb-2 font-monospace text-break" style="font-size: 0.775rem;">customer@store.com<br />Customer123</p>
+                        <small class="text-muted d-block">Online cart, orders &amp; live storefront</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .gradient-text {
+        background: linear-gradient(135deg, #a5b4fc 0%, #38bdf8 50%, #818cf8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .ambient-glow {
+        position: absolute;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.35;
+        pointer-events: none;
+    }
+
+    .glow-1 {
+        top: -60px;
+        right: -40px;
+        background: #6366f1;
+    }
+
+    .glow-2 {
+        bottom: -60px;
+        left: 20%;
+        background: #0ea5e9;
+    }
+
+    .feature-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .border-white-subtle {
+        border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+</style>

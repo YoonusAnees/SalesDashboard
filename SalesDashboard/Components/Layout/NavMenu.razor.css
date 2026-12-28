@@ -1,21 +1,113 @@
-.brand-badge {
-    font-size: 0.85rem;
-    letter-spacing: 0.5px;
+/* NavMenu Scoped Styling */
+.brand-icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
 }
 
-.navbar .nav-link {
+.brand-text {
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.text-primary-accent {
+    color: #818cf8;
+}
+
+.badge-sub {
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.custom-nav-link {
     font-weight: 500;
+    font-size: 0.925rem;
     padding: 0.5rem 0.85rem;
-    border-radius: 0.375rem;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    border-radius: 8px;
+    color: #94a3b8 !important;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
 }
 
-    .navbar .nav-link:hover {
-        background-color: rgba(255, 255, 255, 0.1);
-        color: #ffffff;
-    }
+.custom-nav-link:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.08);
+}
 
-    .navbar .nav-link.active {
-        background-color: rgba(13, 110, 253, 0.25);
-        color: #ffffff;
+.custom-nav-link.active {
+    color: #ffffff !important;
+    background: rgba(99, 102, 241, 0.2);
+    font-weight: 600;
+}
+
+.nav-highlight-pos {
+    color: #38bdf8 !important;
+}
+
+.nav-highlight-pos:hover {
+    background: rgba(56, 189, 248, 0.15) !important;
+}
+
+.nav-highlight-pos.active {
+    background: rgba(56, 189, 248, 0.25) !important;
+    color: #ffffff !important;
+}
+
+.nav-highlight-admin {
+    color: #fbbf24 !important;
+}
+
+.nav-highlight-admin:hover {
+    background: rgba(251, 191, 36, 0.15) !important;
+}
+
+.nav-highlight-admin.active {
+    background: rgba(251, 191, 36, 0.25) !important;
+    color: #ffffff !important;
+}
+
+.cart-nav-btn {
+    border-radius: 9999px;
+    padding: 0.4rem 1rem;
+    font-weight: 600;
+}
+
+.cart-pill {
+    font-size: 0.75rem;
+    padding: 0.25em 0.6em;
+}
+
+.user-avatar-small {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-role-badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    line-height: 1;
+}
+
+@media (max-width: 991px) {
+    .custom-nav-link {
+        padding: 0.7rem 1rem;
+        font-size: 1rem;
     }
+}

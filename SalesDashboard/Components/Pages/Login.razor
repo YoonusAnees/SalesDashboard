@@ -1,4 +1,4 @@
-﻿@page "/login"
+@page "/login"
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Identity
 @using SalesDashboard.Models
@@ -6,59 +6,124 @@
 @inject UserManager<ApplicationUser> UserManager
 @inject NavigationManager Navigation
 
-<PageTitle>Sign In</PageTitle>
+<PageTitle>Sign In - SalesDashboard</PageTitle>
 
-<div class="container mt-5" style="max-width: 420px;">
-    <div class="card p-4 shadow-sm">
-        <h3 class="text-center mb-3">Sign In</h3>
+<div class="container py-5" style="max-width: 480px;">
+    <div class="card border-0 shadow-lg p-4 p-md-5 gsap-card">
+        <!-- Brand Header inside Auth Card -->
+        <div class="text-center mb-4">
+            <div class="brand-icon-box shadow-sm mx-auto mb-3" style="width: 48px; height: 48px; font-size: 1.5rem;">
+                <i class="bi bi-bar-chart-fill text-white"></i>
+            </div>
+            <h3 class="fw-bold mb-1">Welcome Back</h3>
+            <p class="text-muted small">Sign in to your SalesDashboard account</p>
+        </div>
 
         @if (!string.IsNullOrEmpty(errorMessage))
         {
-            <div class="alert alert-danger">@errorMessage</div>
+            <div class="alert alert-danger alert-dismissible fade show small mb-3">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i> @errorMessage
+                <button type="button" class="btn-close" @onclick="() => errorMessage = string.Empty"></button>
+            </div>
         }
 
-        <EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login">
+        <!-- Quick 1-Click Demo Logins -->
+        <div class="mb-4 p-3 bg-light rounded-3 border">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-bold text-dark"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Quick Demo Autofill:</span>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="button" class="btn btn-sm btn-outline-warning text-dark flex-grow-1" @onclick="FillAdmin">
+                    Admin
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-info text-dark flex-grow-1" @onclick="FillCashier">
+                    Cashier
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-primary flex-grow-1" @onclick="FillCustomer">
+                    Customer
+                </button>
+            </div>
+        </div>
+
+        <EditForm Model="CurrentInput" method="post" OnValidSubmit="LoginUser" FormName="login">
             <DataAnnotationsValidator />
-            <ValidationSummary class="text-danger" />
+            <ValidationSummary class="text-danger small mb-3" />
 
             <div class="mb-3">
-                <label class="form-label">Email</label>
-                <InputText @bind-Value="Input.Email" class="form-control" placeholder="you@example.com" />
+                <label class="form-label small fw-semibold">Email Address</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope"></i></span>
+                    <InputText @bind-Value="CurrentInput.Email" class="form-control" placeholder="name@example.com" />
+                </div>
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Password</label>
-                <InputText type="password" @bind-Value="Input.Password" class="form-control" />
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label small fw-semibold mb-0">Password</label>
+                </div>
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-muted"><i class="bi bi-key"></i></span>
+                    <InputText type="password" @bind-Value="CurrentInput.Password" class="form-control" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" />
+                </div>
             </div>
 
-            <div class="form-check mb-3">
-                <InputCheckbox @bind-Value="Input.RememberMe" class="form-check-input" id="rememberMe" />
-                <label class="form-check-label" for="rememberMe">Remember me</label>
+            <div class="form-check mb-4">
+                <InputCheckbox @bind-Value="CurrentInput.RememberMe" class="form-check-input" id="rememberMe" />
+                <label class="form-check-label small" for="rememberMe">Remember me on this browser</label>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100">Sign In</button>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-box-arrow-in-right"></i>
+                <span>Sign In</span>
+            </button>
         </EditForm>
 
-        <div class="text-center mt-3">
-            <small>New customer? <a href="/register">Create an account</a></small>
+        <div class="text-center mt-4 pt-3 border-top">
+            <span class="small text-muted">Don't have an account yet? </span>
+            <a href="/register" class="small fw-semibold text-decoration-none">Create an account</a>
         </div>
     </div>
 </div>
 
 @code {
     [SupplyParameterFromForm]
-    private LoginModel Input { get; set; } = new();
+    private LoginModel? Input { get; set; }
+
+    private LoginModel CurrentInput => Input ??= new();
 
     private string errorMessage = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        Input ??= new();
+    }
+
+    private void FillAdmin()
+    {
+        CurrentInput.Email = "admin@pos.com";
+        CurrentInput.Password = "Admin123";
+    }
+
+    private void FillCashier()
+    {
+        CurrentInput.Email = "cashier@pos.com";
+        CurrentInput.Password = "Cashier123";
+    }
+
+    private void FillCustomer()
+    {
+        CurrentInput.Email = "customer@store.com";
+        CurrentInput.Password = "Customer123";
+    }
 
     private async Task LoginUser()
     {
         errorMessage = string.Empty;
 
         var result = await SignInManager.PasswordSignInAsync(
-            Input.Email,
-            Input.Password,
-            isPersistent: Input.RememberMe,
+            CurrentInput.Email,
+            CurrentInput.Password,
+            isPersistent: CurrentInput.RememberMe,
             lockoutOnFailure: false);
 
         if (!result.Succeeded)
@@ -67,10 +132,14 @@
             return;
         }
 
-        var user = await UserManager.FindByEmailAsync(Input.Email);
+        var user = await UserManager.FindByEmailAsync(CurrentInput.Email);
         if (user is not null && await UserManager.IsInRoleAsync(user, "Admin"))
         {
             Navigation.NavigateTo("/sales", forceLoad: true);
+        }
+        else if (user is not null && await UserManager.IsInRoleAsync(user, "Cashier"))
+        {
+            Navigation.NavigateTo("/pos", forceLoad: true);
         }
         else
         {
@@ -78,7 +147,7 @@
         }
     }
 
-    private sealed class LoginModel
+    public sealed class LoginModel
     {
         [Required, EmailAddress]
         public string Email { get; set; } = string.Empty;

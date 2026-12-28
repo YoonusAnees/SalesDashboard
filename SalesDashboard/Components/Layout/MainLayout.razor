@@ -1,33 +1,96 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 
 <div class="ecommerce-shell d-flex flex-column min-vh-100">
+    <!-- Quick Demo Bar for pair programming & testing -->
+    <div class="demo-role-bar py-1 px-3 bg-dark border-bottom border-secondary-subtle small text-white-50 d-none d-md-block">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+                <span class="pulse-dot pulse-green"></span>
+                <span class="text-white-50">Demo Credentials:</span>
+                <span class="badge bg-dark text-white border border-secondary-subtle font-monospace">admin@pos.com / Admin123</span>
+                <span class="badge bg-dark text-white border border-secondary-subtle font-monospace">cashier@pos.com / Cashier123</span>
+                <span class="badge bg-dark text-white border border-secondary-subtle font-monospace">customer@store.com / Customer123</span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-white-50 small"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>GSAP 3.12 Activated</span>
+                <span class="text-white-50 small"><i class="bi bi-shield-check text-success me-1"></i>ACID Concurrency Protected</span>
+            </div>
+        </div>
+    </div>
+
     <!-- Top Storefront Navbar -->
     <NavMenu />
 
-    <!-- Main Page Content -->
-    <main class="flex-grow-1">
+    <!-- Main Page Content with GSAP wrapper -->
+    <main class="flex-grow-1" id="main-content">
         <div class="container py-4">
             @Body
         </div>
     </main>
 
     <!-- Storefront Footer -->
-    <footer class="bg-dark text-light py-4 mt-auto">
+    <footer class="footer-modern py-5 mt-auto">
         <div class="container">
-            <div class="row gy-3 align-items-center">
-                <div class="col-md-6">
-                    <h5 class="mb-1 fw-bold text-white">SalesDashboard Store</h5>
+            <div class="row gy-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="brand-icon-box shadow-sm" style="width: 32px; height: 32px; font-size: 1rem;">
+                            <i class="bi bi-bar-chart-fill text-white"></i>
+                        </div>
+                        <h5 class="mb-0 fw-bold text-white">Sales<span class="text-primary-accent">Dashboard</span></h5>
+                    </div>
+                    <p class="text-secondary small mb-3">
+                        High-performance modern E-Commerce &amp; POS enterprise suite built with ASP.NET Core Blazor, Entity Framework Core, SQL Server, and GSAP animations.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <span class="badge bg-dark-subtle text-light border border-secondary-subtle">.NET 10</span>
+                        <span class="badge bg-dark-subtle text-light border border-secondary-subtle">Blazor Server</span>
+                        <span class="badge bg-dark-subtle text-light border border-secondary-subtle">GSAP 3</span>
+                        <span class="badge bg-dark-subtle text-light border border-secondary-subtle">SQL Server</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-3 col-6">
+                    <h6 class="text-white fw-bold mb-3">Storefront</h6>
+                    <ul class="list-unstyled text-secondary small d-flex flex-column gap-2 mb-0">
+                        <li><a href="shop" class="text-decoration-none text-secondary hover-white">Browse Shop</a></li>
+                        <li><a href="cart" class="text-decoration-none text-secondary hover-white">Shopping Cart</a></li>
+                        <li><a href="my-orders" class="text-decoration-none text-secondary hover-white">My Orders</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-3 col-6">
+                    <h6 class="text-white fw-bold mb-3">Operations</h6>
+                    <ul class="list-unstyled text-secondary small d-flex flex-column gap-2 mb-0">
+                        <li><a href="pos" class="text-decoration-none text-secondary hover-white">POS Terminal</a></li>
+                        <li><a href="sales" class="text-decoration-none text-secondary hover-white">Sales Analytics</a></li>
+                        <li><a href="products" class="text-decoration-none text-secondary hover-white">Inventory</a></li>
+                        <li><a href="customers" class="text-decoration-none text-secondary hover-white">Customers</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4 col-md-12">
+                    <h6 class="text-white fw-bold mb-3">Security &amp; Performance</h6>
+                    <p class="text-secondary small mb-2">
+                        <i class="bi bi-check2-circle text-success me-1"></i> Optimistic row version concurrency prevents overselling
+                    </p>
+                    <p class="text-secondary small mb-2">
+                        <i class="bi bi-check2-circle text-success me-1"></i> Identity authentication with role-based policies
+                    </p>
                     <p class="text-secondary small mb-0">
-                        Modern E-Commerce &amp; POS Platform built with ASP.NET Core Blazor &amp; SQL Server.
+                        <i class="bi bi-check2-circle text-success me-1"></i> Full mobile responsiveness across phones, tablets &amp; desktops
                     </p>
                 </div>
-                <div class="col-md-6 text-md-end">
-                    <a href="shop" class="text-secondary text-decoration-none me-3">Shop</a>
-                    <a href="cart" class="text-secondary text-decoration-none me-3">Cart</a>
-                    <a href="my-orders" class="text-secondary text-decoration-none">My Orders</a>
-                    <div class="text-secondary small mt-2">
-                        &copy; @DateTime.UtcNow.Year SalesDashboard. All rights reserved.
-                    </div>
+            </div>
+
+            <hr class="border-secondary-subtle my-4" />
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-secondary">
+                <div>&copy; @DateTime.UtcNow.Year SalesDashboard Inc. All rights reserved.</div>
+                <div class="d-flex gap-3">
+                    <a href="" class="text-decoration-none text-secondary hover-white">Privacy Policy</a>
+                    <a href="" class="text-decoration-none text-secondary hover-white">Terms of Service</a>
+                    <a href="" class="text-decoration-none text-secondary hover-white">Support</a>
                 </div>
             </div>
         </div>
@@ -35,7 +98,11 @@
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+    <div class="d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>An unhandled error has occurred.</span>
+        <div>
+            <a href="." class="reload btn btn-sm btn-outline-dark me-2">Reload</a>
+            <span class="dismiss fs-5">&times;</span>
+        </div>
+    </div>
 </div>
